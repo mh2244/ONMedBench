@@ -35,7 +35,7 @@ whether large language models (LLMs) can do the front-desk work of a family
 medicine clinic in Ontario. Each of the `r n_cases` cases gives a model the
 audio, images, or text that reach a clinic's front desk, together with the rule
 that applies, and is graded against one answer key. We evaluated five models
-from four providers and ran every case five times, which allows us to report
+from four developers and ran every case five times, which allows us to report
 both accuracy and run-to-run variation. On the original test split, overall
 accuracy ranged from `r range_test`, and four of the five suites were near the
 ceiling. Voicemail was the exception. Our main contribution is a benchmark of
@@ -57,13 +57,7 @@ answering requests that are healthcare-adjacent rather than medical, such as
 requests to access health records under the Personal Health Information
 Protection Act (PHIPA) [@phipa2004].
 
-We identify two shortcomings in existing benchmarks. First, few benchmarks test
-administrative work. One benchmark, HealthAdminBench
-[@bedi2026healthadminbench], specifically addresses it. Second, the benchmarks
-that test work inside a health system are based in the United States, and we
-found no benchmark adapted to the Canadian healthcare system. This is
-especially pertinent in Ontario, where a shortage of family doctors has left
-more than two million people without ongoing primary care [@ocfp2024toronto].
+We identify two major gaps in the existing benchmark literature. First, healthcare administrative tasks remain underexplored, with HealthAdminBench [@bedi2026healthadminbench] being one of the few benchmarks specifically designed to evaluate such tasks. Second, existing benchmarks that evaluate tasks within healthcare systems primarily focus on the United States, and, to the best of our knowledge, none has been adapted to the Canadian healthcare context. This gap is particularly relevant in Ontario, where the Ontario College of Family Physicians reported in 2024 that more than two million people lacked a family doctor [@ocfp2024toronto].
 Therefore, we emphasize the need for a benchmark of the administrative tasks
 that an Ontario family medicine clinic faces on a day-to-day basis.
 
@@ -93,7 +87,7 @@ Records release
 ::: {.task-what}
 Decide whether to release health records under a simplified PHIPA policy and
 cite the clauses that apply.
-[Input: signed forms, messages and a chart extract.]{.task-io}
+[Input: request forms, messages, and chart extracts.]{.task-io}
 :::
 ::: {.task-name}
 Lab requisition
@@ -112,10 +106,9 @@ Book the earliest slot that meets every constraint, or say that none exists.
 :::
 :::
 
-Every patient, clinic, and form entry is fictional. Each rule that a task
-depends on, such as the clinic's records policy or the insured-test criteria of
-the requisition, is written into the prompt. As a result, the benchmark
-measures whether a model can **apply** a rule, not whether it remembers one.
+Every patient, clinic, and form entry is fictional. The prompts provide the
+main rules, such as the clinic's records policy and the requisition's coverage
+criteria. The tasks ask models to apply those rules to the case materials.
 
 We expand on existing benchmarks in three ways. First, our cases use Ontario
 forms and Ontario rules, including the Ontario Laboratory Requisition and a
@@ -127,7 +120,7 @@ uncertainty of the benchmark.
 
 ## Main findings
 
-We evaluated five models from four providers on `r n_cases` cases, five times
+We evaluated five models from four developers on `r n_cases` cases, five times
 each. A case counted as correct only when every field of the answer was right.
 The scores of each model on each suite are presented in @fig-overview.
 
@@ -136,11 +129,10 @@ The scores of each model on each suite are presented in @fig-overview.
 #| fig-width: 9
 #| fig-height: 3.9
 #| fig-cap: >
-#|   **Voicemail is the only suite that separates the models; the other four
-#|   sit near the ceiling on the original test split.** Each dot is a model's
+#|   **Voicemail had the widest spread across models on the v1.0 test split.** Each dot is a model's
 #|   pass@1 (the share of runs answered fully correctly, averaged over cases)
-#|   on one suite. Grey dots are the 90 v1.0 test cases; blue dots are the 50
-#|   v1.1 hard cases. Lines are 95% cluster-bootstrap intervals over case
+#|   on one suite. Grey dots show v1.0 test scores, and blue dots show v1.1
+#|   hard scores. Lines are 95% cluster-bootstrap intervals over case
 #|   families, or Wilson intervals where every case was solved. They show the
 #|   uncertainty from the choice of cases, not the variation between runs.
 both |>
@@ -165,14 +157,14 @@ both |>
   theme_tiles()
 ```
 
-First, voicemail was the only suite that clearly separated the models on the
-v1.0 test split. On its 90 cases, overall pass@1 ranged from `r range_test`,
+First, voicemail showed the largest spread across models on the v1.0 test
+split. Across all 90 test cases, overall pass@1 ranged from `r range_test`,
 and most of this spread came from voicemail
 (`r suite_range(test, "voicemail", "test")`).
 Second, the hard split lowered scores and widened the spread
-(`r range_hard`). Background noise and a cut-off phone number caused more
-voicemail errors than accented speech did. Third, most pairs of models did
-not differ significantly. We compared all `r n_pairs` pairs of models, and the
+(`r range_hard`). In the hard voicemail cases, noisy recordings and the
+recording with a cut-off number generally scored lower than accented
+recordings in quieter conditions. Third, most paired intervals included zero. We compared all `r n_pairs` pairs of models, and the
 interval for the difference in overall score excluded zero for only
 `r pairs_apart("test")` pairs on the test split and `r pairs_apart("hard")`
 pairs on the hard split. Therefore, we do not rank the models (see
@@ -182,17 +174,18 @@ In addition, two volunteers answered a sample of the cases. One volunteer
 answered the voicemail, documents, and scheduling suites, and the other
 answered the records release and lab requisition suites. Neither volunteer was
 involved in creating the benchmark or had seen the cases before. The
-volunteers matched the models on documents and scheduling. However, they scored
-far lower on voicemail and lab requisition, mostly because of answer
-conventions that our prompts do not state (see
-[Results](results.qmd#human-baseline)). Lastly, the two Gemini models gave
-almost the same answer on every run, whereas the other three models changed
-their answers from run to run. As a result, a single run can over- or
-under-state the accuracy of those three models.
+volunteer matched the top model scores on the v1.0 documents and scheduling
+cases. Scores on voicemail and lab requisition were lower. Those responses
+highlighted two conventions absent from the prompts (see
+[Results](results.qmd#human-baseline)).
+
+Lastly, the two Gemini models were more consistent in which cases they got
+right across the five runs. More cases had a mix of correct and incorrect
+runs for the other three models.
 
 ## How to read the scores
 
-A score is the share of runs in which a model filled in **every** field of the
+A score is the share of runs in which a model filled in every field of the
 answer correctly, after the normalization described in
 [Data and methods](benchmark.qmd#grading). A score of 90 percent does not mean
 that nine in ten fields were right. Field-level accuracy is reported separately

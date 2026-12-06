@@ -6,8 +6,8 @@ project:
 
 website:
   title: "ONMedBench"
-  site-url: "https://mh2244.github.io/OFMATBench/"
-  repo-url: "https://github.com/mh2244/OFMATBench"
+  site-url: "https://mh2244.github.io/ONMedBench/"
+  repo-url: "https://github.com/mh2244/ONMedBench"
   page-navigation: true
   navbar:
     background: light
@@ -28,13 +28,13 @@ website:
         href: references.qmd
     right:
       - icon: github
-        href: "https://github.com/mh2244/OFMATBench"
+        href: "https://github.com/mh2244/ONMedBench"
         aria-label: "Source code on GitHub"
   page-footer:
     left: |
       Maggie Huang, Jingxuan (Amelia) Feng and Coco Liu
     right: |
-      [Source on GitHub](https://github.com/mh2244/OFMATBench)
+      [Source on GitHub](https://github.com/mh2244/ONMedBench)
 
 format:
   html:

@@ -68,7 +68,9 @@
 const PACKET = /*__PACKET_JSON__*/null;
 
 // ---------- state (kept in this browser so a closed tab does not lose answers) ----------
-const STORE_KEY = "ofmat-human-" + PACKET.suite + "-" + PACKET.benchmark_version;
+const STORE_SUFFIX = PACKET.suite + "-" + PACKET.benchmark_version;
+const STORE_KEY = "onmedbench-human-" + STORE_SUFFIX;
+const LEGACY_STORE_KEY = "ofmat-human-" + STORE_SUFFIX;
 const N = PACKET.cases.length;
 let state = loadState() || { participant: "", started_utc: null, view: -1, cases: {}, clinic_experience: null, comments: "" };
 for (const c of PACKET.cases) {
@@ -77,7 +79,7 @@ for (const c of PACKET.cases) {
 let shownSince = null;
 
 function loadState() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; }
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) ?? localStorage.getItem(LEGACY_STORE_KEY)); } catch (e) { return null; }
 }
 function saveState() {
   let ok = true;
@@ -265,7 +267,15 @@ function renderIntro() {
     oninput: (e) => { state.participant = e.target.value.replace(/[^A-Za-z0-9_-]/g, ""); e.target.value = state.participant; start.disabled = !state.participant; saveState(); } });
   const start = el("button", { class: "primary", disabled: !state.participant, onclick: () => go(0) }, state.started_utc ? "Continue" : "Start");
   const reset = state.started_utc
-    ? el("button", { onclick: () => { if (confirm("Clear every answer in this form and start over?")) { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* nothing stored */ } location.reload(); } } }, "Clear answers and start over")
+    ? el("button", { onclick: () => {
+      if (confirm("Clear every answer in this form and start over?")) {
+        try {
+          localStorage.removeItem(STORE_KEY);
+          localStorage.removeItem(LEGACY_STORE_KEY);
+        } catch (e) { /* storage unavailable */ }
+        location.reload();
+      }
+    } }, "Clear answers and start over")
     : null;
   return [
     el("h1", {}, PACKET.title),
@@ -314,7 +324,7 @@ function buildResult() {
     }
     cases[c.id] = { answer: answer, seconds: Math.round(r.ms / 1000), plays: r.plays };
   }
-  return { format: "ofmatbench-human-1", suite: PACKET.suite, benchmark_version: PACKET.benchmark_version,
+  return { format: "onmedbench-human-1", suite: PACKET.suite, benchmark_version: PACKET.benchmark_version,
     participant: state.participant, started_utc: state.started_utc, finished_utc: new Date().toISOString(),
     clinic_experience: state.clinic_experience, comments: state.comments || "", cases: cases };
 }

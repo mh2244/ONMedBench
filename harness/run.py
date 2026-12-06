@@ -201,7 +201,8 @@ def main():
     a = ap.parse_args()
 
     load_env()
-    cfg = load_config(os.environ.get("OFMAT_MODELS", os.path.join(os.path.dirname(__file__), "models.yaml")))
+    models_path = os.environ.get("ONMEDBENCH_MODELS") or os.environ.get("OFMAT_MODELS")
+    cfg = load_config(models_path) if models_path else load_config()
     runs = a.runs or cfg.get("runs_per_case", 1)
     models = cfg["models"] if a.models == "all" else [m for m in cfg["models"] if m["name"] in a.models.split(",")]
     if not models:

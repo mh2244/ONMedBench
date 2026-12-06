@@ -41,7 +41,7 @@ Do not use the OpenCode agent app to run the benchmark: it adds its own instruct
 python harness/run.py --dry-run --split all            # how many calls, request sizes; calls nothing
 python harness/run.py --split dev --runs 1             # pilot: the 10 dev cases, once per model
 python harness/grade.py && python harness/summarize.py --split dev
-python harness/run.py --split all --runs 1             # one run of every case (100 cases) per model
+python harness/run.py --split all --runs 1             # one run of every case (150 cases) per model
 python harness/run.py --split test                     # formal runs: runs_per_case (5) from models.yaml
 python harness/grade.py && python harness/summarize.py # results on the 90 test cases
 python harness/run.py --split hard                     # v1.1 hard split only (v1.0 results are kept)
@@ -55,6 +55,9 @@ python harness/grade.py && python harness/summarize.py --split hard && python ha
 - Run 1 of every case is done before run 2 of any case, so a partial job still covers every case.
 - Useful options: `--models a,b`, `--suites voicemail,forms`, `--cases V01,V02`, `--workers 4` (parallel calls;
   lower it if you hit rate limits).
+- `ONMEDBENCH_MODELS` selects an alternate model YAML file. `ONMEDBENCH_RESULTS` selects the results directory
+  for the runner, graders and website. Export it in your shell with an absolute path when running across tools.
+  The earlier `OFMAT_MODELS` and `OFMAT_RESULTS` names are accepted as fallbacks.
 
 ## What gets saved
 

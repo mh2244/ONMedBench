@@ -1,5 +1,5 @@
 """
-render_chart.py - turn a patient's rows in the OFMATBench roster into an EHR-style chart image.
+render_chart.py - turn a patient's rows in the ONMedBench roster into an EHR-style chart image.
 
 Usage (from the repo root):
     python harness/render_chart.py --patient P013
@@ -7,7 +7,7 @@ Usage (from the repo root):
     python harness/render_chart.py --patient P019 --hide visits contacts --pdf
 
 Options:
-    --roster PATH          roster workbook (default: data/patients/OFMATBench_patient_roster.xlsx)
+    --roster PATH          roster workbook (default: data/patients/ONMedBench_patient_roster.xlsx)
     --out DIR              output folder (default: data/patients/charts)
     --patient ID [ID ...]  one or more patient IDs
     --all                  render every patient
@@ -390,15 +390,15 @@ def render(r, pid, hide, max_visits, admin_notes, font_path, card_pill=True):
         ry = section(cv, rx, ry, right_w, "Admin Notes", [("Note", 1.0)], [([p["Admin notes"]], None)], "")
 
     bottom = max(ly, ry) + 10
-    foot = "FICTIONAL PATIENT - OFMATBench test data"
+    foot = "FICTIONAL PATIENT - ONMedBench test data"
     cv.text(PAD, bottom, foot, "sm", C["muted"])
     return cv.img.crop((0, 0, W, bottom + 40))
 
 
 # ---------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(description="Render EHR-style chart images from the OFMATBench roster.")
-    ap.add_argument("--roster", default="data/patients/OFMATBench_patient_roster.xlsx")
+    ap = argparse.ArgumentParser(description="Render EHR-style chart images from the ONMedBench roster.")
+    ap.add_argument("--roster", default="data/patients/ONMedBench_patient_roster.xlsx")
     ap.add_argument("--out", default="data/patients/charts")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--patient", nargs="+")

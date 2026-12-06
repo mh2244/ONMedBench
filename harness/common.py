@@ -7,7 +7,7 @@ import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SUITES = os.path.join(ROOT, "suites")
-RESULTS = os.environ.get("OFMAT_RESULTS", os.path.join(ROOT, "results"))  # override only for the self-test
+RESULTS = os.environ.get("ONMEDBENCH_RESULTS") or os.environ.get("OFMAT_RESULTS") or os.path.join(ROOT, "results")
 RAW = os.path.join(RESULTS, "raw")
 
 SUITE_ORDER = ["voicemail", "documents", "authorization", "forms", "scheduling"]

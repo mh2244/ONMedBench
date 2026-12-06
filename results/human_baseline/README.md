@@ -1,6 +1,6 @@
 # Human baseline: Authorization and Forms
 
-One submitted response file covers odd-numbered cases in two suites. The submission contains 17 completed test cases and 10 completed hard cases. The three dev cases are blank and excluded.
+The [submitted response file](responses/ONMedBench_baseline_responses.json) covers odd-numbered cases in two suites. The submission contains 17 completed test cases and 10 completed hard cases. The three dev cases are blank and excluded.
 
 Benchmark snapshot: `1a904a10f51a0b1c`. Responses were graded using `harness/grade.py` against the released answer keys. See `case_scores.csv` for the submitted and expected values of each mismatched field.
 

@@ -44,7 +44,7 @@ form. D06, D12 and D20 are also handwritten. Other inputs are generated text doc
 
 - The records policy is fictional and simplifies PHIPA.
 - v1.0 typed forms carry a small "FICTIONAL TEST DATA - OFMATBench" stamp (that is what models saw in v1.0). Hard-split cases (21–30) have no stamp and no "(fictional)" labels in model-facing text.
-- The Ontario Health atHome form carries that organization's logo. Don't publish filled copies.
+- The Ontario Health atHome form carries the organization's logo. Copies completed with fictional patient data may be published as part of this benchmark.
 - Grading of the forms suite uses agreed normalization rules (e.g. "Other: TSH" = "TSH"; test order ignored).
 
 ## Hard split (v1.1)

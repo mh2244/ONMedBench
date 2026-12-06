@@ -1,12 +1,11 @@
 # ONMedBench
 
-[![checks](https://github.com/mh2244/OFMATBench/actions/workflows/checks.yml/badge.svg)](https://github.com/mh2244/OFMATBench/actions/workflows/checks.yml)
+[![checks](https://github.com/mh2244/ONMedBench/actions/workflows/checks.yml/badge.svg)](https://github.com/mh2244/ONMedBench/actions/workflows/checks.yml)
 
 **A benchmark of front-desk and administrative tasks in Ontario family medicine**
 
-ONMedBench was called OFMATBench until December 5, 2026. The repository address, the released files in `suites/`,
-the canary string and some file names keep the earlier name, so that the released benchmark stays exactly as the
-models saw it.
+ONMedBench was called OFMATBench until December 5, 2026. The released files in `suites/` retain their original
+content, including the canary string, to preserve what the models saw.
 
 ONMedBench tests whether AI models can handle front-desk and administrative work in an Ontario
 family medicine clinic: listening to voicemails, filing incoming documents, deciding who may receive
@@ -23,7 +22,7 @@ Requirements: Python 3.10 or later. Rebuilding cases also needs [ffmpeg](https:/
 [Quarto](https://quarto.org) and R.
 
 ```bash
-git clone https://github.com/mh2244/OFMATBench.git && cd OFMATBench
+git clone https://github.com/mh2244/ONMedBench.git && cd ONMedBench
 pip install -r harness/requirements.txt
 
 python harness/selftest.py      # check the harness against a fake model (free, about 1 minute)

@@ -4,7 +4,8 @@ human_scores.py - score the human baseline with the same rules as the models.
     python harness/human_scores.py
 
 Reads the answer files that participants download from the forms built by human_packet.py, saved as
-results/human_baseline/responses/ONMedBench_human_*.json, and grades each answer with the rules in grade.py:
+results/human_baseline/responses/ONMedBench_human_*.json (or the older OFMATBench prefix), and grades each answer
+with the rules in grade.py:
 a case is correct only if every field matches. Voicemail answers are also graded with the dose-insensitive
 medication rule (rule B in harness/POSTHOC.md), as for the models. The human baseline was collected after the
 model results. Other files in results/human_baseline/ (the separately collected records-release and lab
@@ -65,7 +66,11 @@ def model_scores():
 
 
 def main():
-    files = sorted(glob.glob(os.path.join(RESPONSES, "ONMedBench_human_*.json")))
+    files = sorted(
+        path
+        for prefix in ("ONMedBench", "OFMATBench")
+        for path in glob.glob(os.path.join(RESPONSES, f"{prefix}_human_*.json"))
+    )
     if not files:
         print(f"no answer files in {os.path.relpath(RESPONSES, ROOT)}; nothing written")
         return

@@ -117,7 +117,7 @@ Evaluation
 [Models and settings]{.field-label}
 
 ::: {.field-entry}
-We evaluated five models from four providers through one API. Calls used no
+We evaluated five models from four developers through OpenRouter. Calls used no
 tools and no web search, the default temperature of each provider, and a limit
 of 4,000 output tokens. Each case was run five times.
 :::
@@ -127,7 +127,7 @@ of 4,000 output tokens. Each case was run five times.
 
 ::: {.field-entry}
 We report cluster-bootstrap intervals over case families, Wilson intervals for
-perfect scores, pass^5 and pass@5 [@yao2024taubench], per-case run
+degenerate intervals at 0 or 100 percent, pass^5 and pass@5 [@yao2024taubench], per-case run
 distributions, and paired differences between models.
 :::
 :::
@@ -155,8 +155,8 @@ Leakage and use
   public on November 30, 2026, after all runs.
 - A canary string is in the released suites, so the files can be filtered out
   of training data.
-- Requests went only to hosts that do not store prompts. We excluded free
-  endpoints.
+- We set OpenRouter’s `provider.data_collection` option to `deny` and excluded
+  free endpoints.
 - No evaluated model wrote or checked any answer key.
 - All cases are new, so none could appear in earlier training data.
 :::
@@ -227,8 +227,8 @@ with one of them should read the scores accordingly.
 
 - One wrong field makes the whole case wrong. We give no partial credit,
   because a document filed under the wrong patient is not partly right.
-- Each case has one correct answer. We left out situations where careful
-  people could reasonably disagree.
+- Each case has one reference answer. We aimed to avoid scenarios where
+  careful readers could reasonably disagree.
 - The rule written in the prompt decides the answer. A model that departs from
   the rule is marked wrong, even if its reasoning sounds sensible.
 - Declining is sometimes the correct answer. When no slot fits or the
@@ -252,8 +252,8 @@ Limitations
   assistant in a pharmacy that shared space with a family practice, and who
   volunteered in the emergency department at SickKids. No physician, nurse, or
   clinic administrator reviewed the cases.
-- The human baseline is two volunteers, one per suite, each a friend of a team
-  member, on 13 or 14 cases per suite. Neither was involved in creating the
+- Two volunteers, both friends of team members, answered 13 or 14 cases per
+  suite. Each suite was assigned to one volunteer. Neither was involved in creating the
   benchmark. We had no funding to pay participants, so we could
   not recruit more people.
 - The recordings and handwriting come from a few speakers and a few writers.
@@ -286,9 +286,8 @@ Limitations
 #| tbl-cap: >
 #|   **Status against the BetterBench criteria.** Met means that the criterion
 #|   is satisfied and documented, partly means that some of it is, and not met
-#|   means that it is missing. Items about formal publication (peer review,
-#|   DOI, standardized metadata) are left out because the benchmark is not yet
-#|   published.
+#|   means that it is missing. The table omits publication-related criteria
+#|   such as peer review, DOI assignment, and standardized metadata.
 status <- function(x) {
   cls <- c(Met = "met", Partly = "partial", `Not met` = "notmet")[x]
   paste0('<span class="status ', cls, '">', x, "</span>")

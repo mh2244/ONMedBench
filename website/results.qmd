@@ -397,10 +397,10 @@ with a separate form that did not record time on task.
 
 ## Run-to-run reliability
 
-Because every case was run five times, we can measure whether a model gives the
-same answer to the same prompt. @fig-stability compares pass^5, the share of
+Because every case was run five times, we can measure how consistently a
+model gets each case right. @fig-stability compares pass^5, the share of
 cases solved in all five runs, with pass@5, the share solved in at least one
-run. The two Gemini models gave the same answer on almost every run. For
+run. The two Gemini models were more consistent in which cases they got right. For
 instance, `r name_model(steady$model)` achieved a pass@1 of
 `r pct0(steady$pass1)` percent on the v1.0 test split and solved
 `r pct0(steady$passhat5)` percent of cases in all five runs. By contrast,
@@ -413,11 +413,10 @@ under-state their accuracy.
 #| label: fig-stability
 #| fig-height: 3.2
 #| fig-cap: >
-#|   **The Gemini models give the same answer on almost every run; the other
-#|   three do not.** For each model, the line runs from pass^5 (share of cases
+#|   **The Gemini models were more consistent across runs.** For each model, the line runs from pass^5 (share of cases
 #|   solved in all five runs) to pass@5 (share solved in at least one run); the
-#|   dot is pass@1. A short line means the model is consistent; a long line
-#|   means a single run could land anywhere along it.
+#|   dot is pass@1. A longer line means more cases had a mix of correct and
+#|   incorrect runs.
 by_suite |>
   filter(suite == "ALL") |>
   mutate(
@@ -442,7 +441,7 @@ by_suite |>
 ```
 
 @fig-cases shows the same pattern case by case. Cases in the middle shades are
-those where the answer of a model changed between runs.
+those with a mix of correct and incorrect runs.
 
 ```{r}
 #| label: fig-cases
@@ -450,8 +449,8 @@ those where the answer of a model changed between runs.
 #| fig-cap: >
 #|   **How many of the five runs were correct, case by case.** Each bar splits a
 #|   model's cases by the number of correct runs, from none (lightest) to all
-#|   five (darkest). Cases in the middle shades are the ones where the answer
-#|   changes between runs.
+#|   five (darkest). Middle shades indicate cases with both correct and
+#|   incorrect runs.
 per_case |>
   mutate(
     model = label_model(model),
@@ -485,12 +484,14 @@ per_case |>
 
 ## Paired differences between models {#paired-differences}
 
-We compared each pair of models on the same cases. As a result, the interval
-for a difference is narrower than the two separate intervals suggest. Of the
+We compared each pair of models on the same cases and resampled case families
+to estimate a 95% interval for each difference. The intervals are reported
+without adjustment for multiple comparisons. Of the
 `r sum(paired_all$split == "test")` pairs of models, the interval for the
 overall difference excluded zero for `r pairs_apart("test")` pairs on the v1.0
 test split and `r pairs_apart("hard")` pairs on the v1.1 hard split
-(@fig-paired). `r if (all_one_model) paste0("All of the pairs that differed on the hard split involved ", name_model(drops$model[1]), ".") else ""`
+(@fig-paired). A positive interval favors the first model, and a negative interval favors
+the second. An interval that includes zero leaves the direction uncertain. `r if (all_one_model) paste0("All of the pairs that differed on the hard split involved ", name_model(drops$model[1]), ".") else ""`
 Therefore, most differences between models are within the uncertainty of the
 benchmark.
 

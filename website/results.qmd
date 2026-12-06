@@ -68,6 +68,9 @@ run_cost <- scores |>
 cheapest <- run_cost |> arrange(per_1000)
 fastest <- run_cost |> arrange(latency)
 secs <- function(x) formatC(x, format = "f", digits = 1)
+highlight_score <- function(label, value, best = max(value, na.rm = TRUE)) {
+  ifelse(!is.na(value) & value == best, paste0("<strong>", label, "</strong>"), label)
+}
 ```
 
 We present results for five models on the v1.0 test split (90 cases) and the
@@ -94,9 +97,12 @@ The remaining three models scored `r fmt_range(top_test$pass1[3:5])`.
 #|   and the v1.1 hard split 50; each case was run five times per model. Models
 #|   are listed in the same order on every page; the order is not a ranking,
 #|   because most differences are within the uncertainty.
+#|   <br>The highest score in each split is shown in bold, including ties.
 by_suite |>
   filter(suite == "ALL") |>
-  mutate(cell = fmt_ci(pass1, pass1_lo, pass1_hi)) |>
+  group_by(split) |>
+  mutate(cell = highlight_score(fmt_ci(pass1, pass1_lo, pass1_hi), pass1)) |>
+  ungroup() |>
   select(model, split, cell) |>
   pivot_wider(names_from = split, values_from = cell) |>
   mutate(model = factor(model, levels = model_order)) |>
@@ -133,13 +139,16 @@ voicemail scores ranged from `r suite_range(by_suite, "voicemail", "test")`.
 #|   **pass@1 (%) by suite.** Upper rows: v1.0 test (18 cases per suite). Lower
 #|   rows: v1.1 hard (10 cases per suite). Intervals for each cell are shown in
 #|   the overview figure on the home page.
+#|   <br>The highest score in each suite and split is shown in bold, including ties.
 by_suite |>
   filter(suite != "ALL") |>
+  group_by(split, suite) |>
   mutate(
     model = factor(model, levels = model_order),
-    suite = label_suite(suite),
-    value = fmt_pct(pass1)
+    value = highlight_score(fmt_pct(pass1), pass1)
   ) |>
+  ungroup() |>
+  mutate(suite = label_suite(suite)) |>
   select(split, model, suite, value) |>
   pivot_wider(names_from = suite, values_from = value) |>
   arrange(desc(split), model) |>
@@ -178,6 +187,8 @@ before running them.
 #|   is an optimistic guess. Random choice is the exact expected score of
 #|   picking any bookable slot or a special answer at random. Baseline intervals
 #|   are 95% Wilson intervals over cases.
+#|   <br>The highest displayed score in each suite and split is shown in bold,
+#|   including ties.
 baselines <- read_baselines() |>
   mutate(
     cell = ifelse(
@@ -186,16 +197,20 @@ baselines <- read_baselines() |>
       paste0(fmt_pct(score), " [", fmt_pct(lo), ", ", fmt_pct(hi), "]")
     )
   ) |>
-  select(suite, baseline, split, cell)
+  select(suite, baseline, split, score, cell)
 
 lowest_model <- by_suite |>
   filter(suite != "ALL") |>
   group_by(suite, split) |>
   summarise(score = min(pass1), .groups = "drop") |>
   mutate(baseline = "Lowest-scoring model", cell = fmt_pct(score)) |>
-  select(suite, baseline, split, cell)
+  select(suite, baseline, split, score, cell)
 
 bind_rows(baselines, lowest_model) |>
+  group_by(suite, split) |>
+  mutate(cell = highlight_score(cell, score)) |>
+  ungroup() |>
+  select(-score) |>
   pivot_wider(names_from = split, values_from = cell) |>
   mutate(
     suite_order = match(suite, names(suite_labels)),
@@ -298,6 +313,8 @@ ggplot(mapping = aes(y = label_suite_axis(suite))) +
 #|   only when every field matches the answer key, graded by the same code as
 #|   the models. Volunteer intervals are 95% Wilson intervals over cases. The
 #|   model column gives the lowest and highest pass@1 among the five models.
+#|   <br>The highest score between the volunteer and models for each suite
+#|   and split is shown in bold, including ties.
 models_range <- models_same |>
   group_by(suite, split) |>
   summarise(lowest = min(pass1), highest = max(pass1), .groups = "drop")
@@ -305,13 +322,14 @@ models_range <- models_same |>
 human |>
   left_join(models_range, by = c("suite", "split")) |>
   arrange(match(suite, names(suite_labels)), desc(split)) |>
+  mutate(best = pmax(score, highest)) |>
   transmute(
     Suite = ifelse(split == "test", suite_labels[suite], ""),
     Split = split_labels[split],
     `Volunteer correct` = paste0(right, " of ", cases),
-    `Volunteer (%)` = fmt_ci(score, lo, hi),
+    `Volunteer (%)` = highlight_score(fmt_ci(score, lo, hi), score, best),
     `Models, lowest to highest (%)` = paste0(
-      fmt_pct(lowest), " to ", fmt_pct(highest)
+      fmt_pct(lowest), " to ", highlight_score(fmt_pct(highest), highest, best)
     )
   ) |>
   site_table(align = c("l", "l", "r", "r", "r"))
@@ -673,6 +691,7 @@ wrong-patient filings are presented in @tbl-secondary.
 #|   because the response hit the 4,000-token limit. A wrong-patient filing is a
 #|   document response that names a patient other than the correct one; counts
 #|   are out of 90 (v1.0) or 50 (hard) document responses per model.
+#|   <br>The highest field accuracy in each split is shown in bold, including ties.
 wp <- wrong_patient |> count(model, split, name = "wrong_patient")
 
 field_acc |>
@@ -689,13 +708,16 @@ field_acc |>
     model = factor(model, levels = model_order)
   ) |>
   arrange(desc(split), model) |>
+  group_by(split) |>
   transmute(
     Split = ifelse(model == model_order[1], split_labels[split], ""),
     Model = model_labels[as.character(model)],
-    `Field accuracy (%)` = fmt_pct(field),
+    `Field accuracy (%)` = highlight_score(fmt_pct(field), field),
     `Unreadable (%)` = fmt_pct(unread),
     `Wrong-patient filings` = paste0(wrong_patient, " of ", doc_resp)
   ) |>
+  ungroup() |>
+  select(-split) |>
   site_table(align = c("l", "l", "r", "r", "r"))
 ```
 
@@ -715,6 +737,7 @@ birth and priority were always correct.
 #| tbl-cap: >
 #|   **Voicemail field accuracy (%), v1.0 test split.** Names cause most
 #|   voicemail errors; date of birth and priority are always correct.
+#|   <br>The highest score for each field is shown in bold, including ties.
 field_by_field |>
   filter(suite == "voicemail", split == "test") |>
   mutate(
@@ -722,7 +745,9 @@ field_by_field |>
     field = factor(field_labels[field], levels = field_labels)
   ) |>
   select(model, field, accuracy) |>
-  mutate(accuracy = fmt_pct(accuracy, 0)) |>
+  group_by(field) |>
+  mutate(accuracy = highlight_score(fmt_pct(accuracy, 0), accuracy)) |>
+  ungroup() |>
   pivot_wider(names_from = model, values_from = accuracy) |>
   arrange(field) |>
   select(field, all_of(model_order)) |>
@@ -746,6 +771,8 @@ was used only to test the harness, all runs of the benchmark cost
 #|   US dollars. Cost per 1,000 calls makes models with different numbers of
 #|   calls comparable. Response time is the median time from sending a request
 #|   to receiving the full answer, in seconds.
+#|   <br>The lowest cost and shortest median response time in each split are
+#|   shown in bold, including ties.
 scores |>
   filter(split %in% c("test", "hard")) |>
   group_by(split, model) |>
@@ -757,14 +784,17 @@ scores |>
   ) |>
   mutate(model = factor(model, levels = model_order)) |>
   arrange(desc(split), model) |>
+  group_by(split) |>
   transmute(
     Split = ifelse(model == model_order[1], split_labels[split], ""),
     Model = model_labels[as.character(model)],
     Calls = fmt_int(calls),
-    Cost = fmt_usd(cost),
-    `Cost per 1,000 calls` = fmt_usd(1000 * cost / calls),
-    `Median response time (s)` = formatC(latency, format = "f", digits = 1)
+    Cost = highlight_score(fmt_usd(cost), -cost),
+    `Cost per 1,000 calls` = highlight_score(fmt_usd(1000 * cost / calls), -cost / calls),
+    `Median response time (s)` = highlight_score(secs(latency), -latency)
   ) |>
+  ungroup() |>
+  select(-split) |>
   site_table(align = c("l", "l", "r", "r", "r", "r"))
 ```
 

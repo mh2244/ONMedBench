@@ -98,7 +98,7 @@ models:
   - {{name: fake-text, provider: fake, model_id: fake-text, audio: false, vision: false}}
 runs_per_case: 3
 """)
-env = dict(os.environ, OFMAT_RESULTS=os.path.join(tmp, "results"), OFMAT_MODELS=cfg, FAKE_KEY="x")
+env = dict(os.environ, ONMEDBENCH_RESULTS=os.path.join(tmp, "results"), ONMEDBENCH_MODELS=cfg, FAKE_KEY="x")
 py = sys.executable
 for args in (
     ["harness/run.py", "--split", "all", "--yes", "--workers", "8"],

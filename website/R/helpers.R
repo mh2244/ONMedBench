@@ -5,8 +5,8 @@
 #   ../results/summary_hard/ (v1.1 hard split), ../results/scores.csv and the
 #   added analyses in ../results/baselines/, ../results/posthoc_medication/
 #   and ../results/human_baseline/.
-#   Paths are relative to the website/ folder (Quarto runs code there because
-#   _quarto.yml sets execute-dir: project).
+#   The default path is relative to website/, where Quarto runs the code.
+#   ONMEDBENCH_RESULTS can point to a separate directory of results.
 # Outputs: none written; functions and objects only.
 # Requires: dplyr, tidyr, readr, ggplot2, scales, knitr.
 
@@ -18,7 +18,9 @@ library(scales)
 library(knitr)
 
 #### Paths ####
-results_dir <- file.path("..", "results")
+results_dir <- Sys.getenv("ONMEDBENCH_RESULTS")
+if (!nzchar(results_dir)) results_dir <- Sys.getenv("OFMAT_RESULTS")
+if (!nzchar(results_dir)) results_dir <- file.path("..", "results")
 
 summary_dir <- function(split) {
   if (split == "test") {

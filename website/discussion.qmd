@@ -15,35 +15,16 @@ docs_test <- suite_range(by_suite, "documents", "test")
 voice_hard <- suite_range(by_suite, "voicemail", "hard")
 ```
 
-In designing ONMedBench, we addressed two shortcomings in existing healthcare
-benchmarks. First, ONMedBench tests administrative work. Most healthcare
-benchmarks test clinical knowledge or clinical decisions
-[@jin2021medqa; @arora2025healthbench; @liu2026physicianbench], even though
-family doctors in Ontario report spending about 19 hours a week on
-administrative tasks [@ocfp2023adminburden]. Second, ONMedBench is specific to
-Ontario. The benchmarks that test work inside a health system use patient
-records, insurer portals, and policies from the United States
-[@bedi2026healthadminbench; @jiang2025medagentbench]. By contrast, our cases
-use Ontario forms, and the records policy in our prompts is a simplified
-version of PHIPA [@phipa2004].
+ONMedBench was designed to address two key gaps in existing healthcare benchmarks. First, while most existing benchmarks focus on clinical knowledge or decision-making [@jin2021medqa; @arora2025healthbench; @liu2026physicianbench], ONMedBench focuses on administrative tasks, which account for a substantial portion of healthcare providers' workload. In Ontario, family physicians report spending approximately 19 hours per week on administrative work [@ocfp2023adminburden]. Second, ONMedBench is specifically designed for the Ontario healthcare system. Existing benchmarks that evaluate tasks within healthcare systems rely on patient records, insurer portals, and policies from the United States [@bedi2026healthadminbench; @jiang2025medagentbench]. In contrast, ONMedBench incorporates Ontario-specific forms and a simplified records-handling policy based on the Personal Health Information Protection Act (PHIPA) [@phipa2004].
 
 ## Performance near the ceiling
 
-Four of the five suites were near the ceiling (see [Results](results.qmd)). The
-suites that gave the model only text were near the ceiling on the v1.0 test
-split: scheduling (`r sched_test`) and lab requisition (`r lab_test`, and
-`r lab_hard` on the hard split). Documents, which models received as images,
-were also near the ceiling (`r docs_test`). Voicemail was the exception,
-especially on the hard split (`r voice_hard`), where callers had accents and
-the audio was noisier. Therefore, current models appear well equipped for
-routine front-desk tasks when the input is clean text or a printed page, and
-less so when they have to listen.
+Models achieved near-ceiling performance in four of the five suites (see [Results](results.qmd)). On the v1.0 test split, models performed particularly well on text-based administrative tasks, including scheduling (`r sched_test`) and lab requisition (`r lab_test`). Performance on lab requisition remained high even on the hard split (`r lab_hard`). Models also performed well on document-based tasks, where the inputs were provided as images (`r docs_test`). In contrast, performance on voicemail tasks was substantially lower, particularly on the hard split (`r voice_hard`), which featured callers with accents and noisier audio recordings. In this benchmark, models generally scored higher on tasks with text or visual inputs than on voicemail.
 
 These results differ from those of other administrative benchmarks. For
 instance, the best agent on HealthAdminBench completed 36.3 percent of its
-tasks [@bedi2026healthadminbench]. We believe that this difference reflects
-the simplicity of our cases rather than the ability of the models, as the next
-section explains.
+tasks [@bedi2026healthadminbench]. The two studies differ in task scope, models, and success criteria, so the
+scores are not directly comparable.
 
 ## Comparison with other healthcare benchmarks
 
@@ -59,8 +40,8 @@ the software that an Ontario clinic uses.
 ## Reliability across runs
 
 Run-to-run variation changed how the models compare. The two Gemini models
-gave almost the same answer on every run, whereas the other three models did
-not (see [Results](results.qmd#run-to-run-reliability)). For front-desk work,
+were more consistent in which cases they got right across runs (see
+[Results](results.qmd#run-to-run-reliability)). For front-desk work,
 being right every time matters. Therefore, we report pass^5 alongside pass@1
 [@yao2024taubench], and we argue that a benchmark of administrative work
 should be run more than once per case.
@@ -69,9 +50,8 @@ should be run more than once per case.
 
 One limitation of our benchmark is that it contains no multi-step tasks, which
 we left out because of cost and time. In addition, ambiguous cases would be
-difficult to write and grade without input and review from clinicians. As a
-result, we kept every case to one answer that a careful reviewer would agree
-on. Therefore, future work could bring in family physicians and clinic staff to
+difficult to write and grade without input and review from clinicians. We used one reference answer per case and aimed to avoid ambiguous
+scenarios. Therefore, future work could bring in family physicians and clinic staff to
 review the cases and to describe ambiguous situations that they have handled,
 which could be turned into plausible scenarios.
 
@@ -82,8 +62,9 @@ hospital emergency department. Her experience shaped the choice of tasks, and
 she checked the medical content of the cases. This gives the suites a
 reasonable foundation. However, it is not a review by a clinician.
 
-A third limitation is that our human baseline is two volunteers, one per
-suite, each a friend of a team member. We had no funding to pay participants, so we could
+A third limitation is the size of the human baseline. Two volunteers
+participated, with one volunteer assigned to each suite. Both were friends
+of team members. We had no funding to pay participants, so we could
 not recruit more people. Therefore, the comparison with people is a first look.
 It was still useful, because the answers of the volunteers pointed to two
 answer conventions that our prompts leave unstated (see
@@ -98,15 +79,6 @@ from other provinces. The remaining limitations are listed in the
 
 ## Conclusion
 
-While it is important to measure the clinical knowledge of models, it is
-equally important to measure whether they can do the administrative work that
-surrounds a clinic visit. For a clinic deciding whether to use a model at the
-front desk, the knowledge that a model files a fax under the right patient is
-more useful than the knowledge that it passes a licensing exam.
+Evaluating clinical knowledge is important, but it provides only a partial assessment of a model's usefulness in healthcare. Administrative tasks that support clinical care also deserve attention. For a clinic considering the adoption of AI at the front desk, knowing whether a model can correctly associate an incoming fax with a patient's record may be more relevant than knowing whether it can pass a medical licensing examination.
 
-This website introduced ONMedBench, a benchmark of front-desk and
-administrative tasks in Ontario family medicine. We found that current models
-handle text and printed pages well, that voicemail remains difficult, and that
-few differences between models are larger than the uncertainty. We also stress
-the importance of running each case more than once, of reporting an interval
-for every score, and of stating what a benchmark does not cover.
+We introduced ONMedBench, a benchmark designed to evaluate front-desk and administrative tasks in Ontario family medicine. The evaluated models generally scored higher on tasks with text or visual inputs than on voicemail. Furthermore, relatively few differences in model performance can be clearly distinguished given the statistical uncertainty. Beyond these findings, our evaluation highlights the importance of repeated trials, reporting confidence intervals alongside performance estimates, and explicitly acknowledging the scope and limitations of a benchmark.

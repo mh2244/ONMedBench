@@ -532,14 +532,14 @@ paired |>
 ## Voicemail on the hard split
 
 The share of correct runs on each hard voicemail is presented in
-@fig-voicemail-hard. Background noise and a cut-off phone number caused more
-errors than accented speech did.
+@fig-voicemail-hard. Noisy recordings and the recording with a cut-off phone
+number generally scored lower than accented recordings in quieter conditions.
 
 ```{r}
 #| label: fig-voicemail-hard
 #| fig-height: 3.6
 #| fig-cap: >
-#|   **Noise and a cut-off number cause more errors than accented speech.**
+#|   **Noisy recordings and the cut-off number generally had lower scores.**
 #|   Share of correct runs on each hard voicemail, averaged over the five models
 #|   (dot); small marks are individual models. Strong accent: Chinese-English
 #|   speakers; mild accent: a slow speaker with a light accent. Noise levels are

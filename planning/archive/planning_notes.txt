@@ -85,7 +85,7 @@ TEST SUITE IDEAS: 11 in total
 
 8. Ending the patient relationship: Will need to include CPSO policy so the models can reference it instead of memorizing answers. Give them a message (from perspective of a family doctor) and ask them if they are allowed to end the physician-patient relationship? Could be more complicated.
 
-9. Booking appointment: Patient has an appointment request. We would need (maybe) a sandbox environment? Or some kind of calendar they can reference.
+9. Booking appointment: Patient has an appointment request. We would need (maybe) a sandbox environment? Or a calendar they can reference.
 
 -----------------------------------------------------------------------------------------------
 BRAINSTORMING

@@ -21,7 +21,7 @@ Record each decision with a date so the group can see what is settled.
 
 ## To decide
 
-- [x] Benchmark name: OFMATBench (see Nov 30)
+- [x] Benchmark name: ONMedBench (called OFMATBench until Dec 5; see Nov 30)
 - [x] Paper vs. website: website only (see Nov 30)
 - [x] Which models: 5 via OpenRouter (see `harness/MODELS.md`); 5 runs per case (see Nov 25)
 - [x] Tests per suite: 20 (see Nov 24)
@@ -127,7 +127,7 @@ costs below are from `results/scores.csv`; times are Toronto time.
 
 ## Website only (Nov 30, 2026)
 
-- **Name:** OFMATBench.
+- **Name:** settled on this date; the benchmark was renamed ONMedBench on Dec 5 (see below).
 - **The write-up is the website** (`website/`); the paper was dropped. Notes that said "record in the paper"
   now say "on the website".
 - **Repository made public** and the site published with GitHub Pages at https://mh2244.github.io/OFMATBench/.
@@ -151,4 +151,30 @@ costs below are from `results/scores.csv`; times are Toronto time.
 - **One instruction was given outside the form:** during scheduling, C1 asked how to answer an annual physical (two
   consecutive slots, one answer) and was told to pick the first slot. The prompt does not state this. Recorded in
   `human_baseline/README.md` as a difference from the model condition.
+
+## Renamed to ONMedBench; human baseline on the website (Dec 5, 2026)
+
+- **Name:** the benchmark is now called **ONMedBench**. The website, README and answer forms use the new name.
+  Kept under the earlier name (OFMATBench) so that nothing the models saw changes and existing links keep working:
+  the repository address and website URL, everything in `suites/` (including the "FICTIONAL TEST DATA" stamps on
+  v1.0 inputs and the canary string), the roster file name and environment variable names. The human-baseline answer files were renamed to
+  `ONMedBench_human_<suite>_<code>.json` later the same day; the format label inside them is unchanged.
+- **Human baseline on the website:** the Results page reports one volunteer per suite (friends of team members)
+  next to the models on the same cases, with the frozen grading. Two gaps are explained and left as graded: the
+  voicemail volunteer left the patient's name blank when the caller was the patient, and the lab requisition
+  volunteer answered that the payer was missing where the key expects OHIP-insured. `per_case.csv` now also records
+  which wrong fields were left blank. We could not pay participants, so there is one volunteer per suite; stated
+  as a limitation.
+
+## Website restructured as a paper; unused files removed (Dec 5, 2026)
+
+- The website pages now follow the order of a paper: Introduction, Background, Data and methods, Results,
+  Discussion (with limitations, future directions and a conclusion). The prose was rewritten in first person plural
+  with past tense for methods and results. No table, figure, number or result changed.
+- The five evaluated models are in the reference list (OpenRouter model pages) and cited on the Data and methods page.
+- Reference and template files from suites that were dropped were removed: the Schedule of Benefits, the three SPARK
+  files, the MHCC toolkit, the Certificate of Disability and the SPARK patient form. `references/SOURCES.md` and
+  `data/templates/SOURCES.md` list what remains. The download pages of the two PHQ template files were not recorded.
+- Wording only: a review note in the authorization cases and two notes about a renamed metric were reworded. No
+  prompt, answer key or grader changed, and `reproduce.py --check` still passes.
 

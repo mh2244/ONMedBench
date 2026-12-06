@@ -179,14 +179,14 @@ def main():
             cases.append({"id": r["case_id"], "inputs": [read_input(os.path.join(SUITES, f)) for f in files]})
         packet = {
             "suite": suite,
-            "title": f"OFMATBench: {TITLES[suite]} ({len(cases)} tasks)",
+            "title": f"ONMedBench: {TITLES[suite]} ({len(cases)} tasks)",
             "benchmark_version": version,
             "prompt": prompt,
             "fields": fields_for(suite, prompt),
             "cases": cases,
         }
         payload = json.dumps(packet, ensure_ascii=False).replace("</", "<\\/")
-        out = os.path.join(OUT, f"OFMATBench_human_{suite}.html")
+        out = os.path.join(OUT, f"ONMedBench_human_{suite}.html")
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(template.replace("/*__PACKET_JSON__*/null", payload, 1))
         size = os.path.getsize(out) / 1e6

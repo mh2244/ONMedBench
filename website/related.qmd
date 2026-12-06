@@ -1,161 +1,148 @@
 ---
-title: "Related work"
-subtitle: "What came before OFMATBench, and how each piece shaped it."
+title: "Background"
+subtitle: "What came before ONMedBench, and how each piece shaped it."
 ---
 
-<!-- TODO(team): read every point, rewrite in your own words, and add works you
-find. Each entry says what the work is and what it means for OFMATBench. -->
+Healthcare benchmarks for large language models (LLMs) mainly measure clinical
+knowledge. ONMedBench follows a smaller group of benchmarks that measure work
+inside a health system. This page covers the literature on administrative work
+in family medicine, existing healthcare benchmarks, document and speech
+understanding, and measurement practice.
 
-Most existing healthcare AI benchmarks test clinical knowledge or clinical
-decisions, such as answering licensing exam questions [@jin2021medqa],
-responding to health conversations [@arora2025healthbench], or completing
-physician workflows [@liu2026physicianbench]. The benchmarks that test work
-inside a health system are based in the United States: PhysicianBench and
-MedAgentBench use Stanford patient records [@liu2026physicianbench;
-@jiang2025medagentbench], and HealthAdminBench uses United States insurer
-portals and Medi-Cal policy [@bedi2026healthadminbench]. None of them test
-provincial rules such as OHIP billing or PHIPA. HealthAdminBench describes
-itself as the first benchmark for AI agents doing healthcare administration,
-and the administration category in MedHELM is text only, yet it is where models
-scored lowest [@bedi2025medhelm]. This work is also far from saturated: the
-best agent on HealthAdminBench completed 36.3% of its tasks.
+## Administrative work in family medicine
 
-We borrowed three design choices from these benchmarks. First, grading is
-deterministic and a case passes only if every field is correct, as in
-HealthAdminBench; this differs from HealthBench, where a model grades each
-response against a physician-written rubric. Second, cases were drafted with AI
-and then reviewed by people, as in PhysicianBench and HealthBench. Third, every
-case is run several times and we report pass^k, the share of cases a model gets
-right on every run, following PhysicianBench.
+Administrative work takes a large share of a family doctor's time. A survey by
+the Ontario College of Family Physicians found that family doctors spend about
+19 hours a week on it [@ocfp2023adminburden]. Similarly, the Canadian
+Federation of Independent Business estimates that Canadian doctors spend about
+18.5 million hours a year on unnecessary paperwork [@cfib2023patients]. This
+pattern is not specific to Canada: a study that timed the work of physicians in
+the United States reached the same conclusion [@sinsky2016allocation].
 
-## Why front-desk work matters
+Much of this work does not need a doctor, which makes it a natural candidate
+for automation. AI tools are already entering Ontario clinics. For example, a
+province-funded evaluation of AI scribes and automation bots in Ontario primary
+care found that family doctors reported less time on paperwork
+[@ontariomd2024aiscribe]. However, a scribe documents the visit itself.
+ONMedBench asks the next question: whether models can handle the front-desk
+tasks around the visit, such as forms, records requests, and messages, and how
+often they get them wrong.
 
-- **Ontario family doctors' administrative load** [@ocfp2023adminburden]
-  - An Ontario College of Family Physicians survey found family doctors spend
-    about 19 hours a week on administrative work.
-  - This is the gap OFMATBench targets: routine tasks such as forms,
-    records requests and messages, rather than diagnosis.
-- **Patients before Paperwork** [@cfib2023patients]
-  - Estimates that Canadian doctors spend about 18.5 million hours a year on
-    unnecessary paperwork.
-  - Much of this work does not need a doctor, which makes it a natural
-    candidate for automation, and a natural place to test whether AI can
-    do it correctly.
-- **OntarioMD AI scribe evaluation** [@ontariomd2024aiscribe]
-  - A province-funded study of AI scribes and automation bots in Ontario primary
-    care, with family doctors reporting less time on paperwork.
-  - Shows that AI tools are already entering Ontario clinics. OFMATBench asks
-    the next question: can these models handle the front-desk tasks around the
-    visit, and how often do they get them wrong?
-- **Time and motion in ambulatory practice** [@sinsky2016allocation]
-  - A US study that timed physicians' work and found that desk and record work
-    takes a large share of the day.
-  - Supports the same point outside Ontario: administrative work is a large,
-    measurable part of clinic time.
+## Healthcare benchmarks
 
-## Medical AI benchmarks
+### Clinical knowledge and clinical decisions
 
-- **MedQA** [@jin2021medqa]
-  - Multiple-choice questions from medical licensing exams.
-  - Tests what a model remembers. OFMATBench gives every rule in the prompt and
-    tests whether the model applies it, so a model cannot pass by recall alone.
-- **MultiMedQA and Med-PaLM** [@singhal2023clinical]
-  - Medical question answering, including long answers judged by clinicians.
-  - Same focus on knowledge. We kept answers short and structured so they can
-    be graded without a human or model judge.
-- **HealthBench** [@arora2025healthbench]
-  - Open-ended health conversations scored against physician-written rubrics,
-    with a model doing the scoring.
-- **MedHELM** [@bedi2025medhelm]
-  - A broad set of medical tasks, including an administration and workflow
-    category, where models scored lowest.
-  - OFMATBench adds audio, scanned and handwritten inputs to these tasks.
-  - Code: [stanford-crfm/helm](https://github.com/stanford-crfm/helm).
-- **HealthAdminBench** [@bedi2026healthadminbench]
-  - The closest benchmark to ours: 135 administrative tasks (prior
-    authorization, appeals and denials, equipment orders) for agents working in
-    simulated health record, insurer and fax websites. We compare it with
-    OFMATBench in the [Discussion](discussion.qmd).
-- **MedAgentBench** [@jiang2025medagentbench]
-  - Tests AI agents that act inside a simulated health record system using
-    tools.
-  - Complementary to OFMATBench: we test single calls with no tools, which
-    isolates whether the model reads the input and applies the rule correctly.
-- **PhysicianBench** [@liu2026physicianbench]
-  - 100 long physician tasks built from real specialist consultations and
-    run in a health record system; every task was reviewed by physicians.
-    The best model completed 46% of tasks, and 28% in all three runs.
-  - It tests clinical work rather than front-desk work. Its physician review is
-    something OFMATBench does not have (see the [Discussion](discussion.qmd)).
+MedQA consists of multiple-choice questions from medical licensing exams
+[@jin2021medqa]. MultiMedQA adds long answers that are judged by clinicians
+[@singhal2023clinical]. HealthBench scores open-ended health conversations
+against rubrics written by physicians, with a model doing the scoring
+[@arora2025healthbench]. These benchmarks test what a model remembers. By
+contrast, ONMedBench gives every rule in the prompt and tests whether the model
+applies it, so a model cannot pass by recall alone.
 
-## Reading documents and listening to speech
+Other benchmarks test models that act inside a health record system.
+MedAgentBench evaluates AI agents that use tools in a simulated health record
+[@jiang2025medagentbench]. PhysicianBench consists of 100 long physician tasks
+that were built from real specialist consultations and reviewed by physicians
+[@liu2026physicianbench]. The best model completed 46 percent of the
+PhysicianBench tasks, and 28 percent in all three runs. Both benchmarks use
+patient records from Stanford, and both test clinical work rather than
+front-desk work.
 
-- **DocVQA** [@mathew2021docvqa]
-  - Questions about document images.
-  - OFMATBench asks the model to act on a document (file it under the right
-    patient) rather than answer a question about it.
-- **FUNSD** [@jaume2019funsd]
-  - A dataset of real, noisy scanned forms for extracting form contents.
-  - Showed that noisy scans are much harder than clean text. We used real
-    Ontario forms, phone photos of handwriting and degraded faxes for the same
-    reason.
-  - Data: [guillaumejaume.github.io/FUNSD](https://guillaumejaume.github.io/FUNSD/).
-- **VoiceBench** [@chen2026voicebench]
-  - Tests voice assistants under different speakers, accents and background
-    conditions.
-  - The closest audio benchmark to our voicemail suite. Our hard voicemails test
-    the same kinds of variation (accented speakers, phone-line audio and
-    background noise at set levels), but with a clinic task and a fixed answer
-    key.
-  - Code: [MatthewCYM/VoiceBench](https://github.com/MatthewCYM/VoiceBench).
-- **Racial disparities in speech recognition** [@koenecke2020racial]
-  - Found that commercial speech recognition made many more errors for some
-    groups of speakers than others.
-  - One reason to include accented speakers in a clinic benchmark, since
-    patients do not all sound alike. Our hard-split results suggest that, for
-    these models, background noise and cut-off numbers cause more errors than
-    accent.
+### Administrative work
 
-## Following rules and measuring carefully
+Few benchmarks test healthcare administration. MedHELM covers a broad set of
+medical tasks, including an administration and workflow category
+[@bedi2025medhelm]. This category is text only, yet it is where models scored
+lowest. The MedHELM code is available at
+[stanford-crfm/helm](https://github.com/stanford-crfm/helm). HealthAdminBench
+describes itself as the first benchmark for AI agents doing healthcare
+administration [@bedi2026healthadminbench]. It consists of 135 administrative
+tasks, such as prior authorization, appeals and denials, and equipment orders,
+for agents that work in simulated health record, insurer, and fax websites.
+This work is far from saturated: the best agent completed 36.3 percent of the
+tasks.
 
-- **IFEval** [@zhou2023ifeval]
-  - Tests whether models follow instructions that a program can check.
-  - Same idea as our grading: every answer is checked by fixed rules, with no
-    judge model.
-- **BetterBench** [@reuel2024betterbench]
-  - A checklist of good practice for building and documenting benchmarks.
-  - We used it to plan the benchmark and to write the
-    [bench card](benchcard.qmd), including what we have not yet done.
-- **GardenBench** [@cumminsmburu2026gardenbench]
-  - A lightweight benchmark that reruns models daily and shows results on a live
-    dashboard.
-  - Our starting point for measuring run-to-run variation. OFMATBench adds five
-    runs per case, intervals for every score and paired model comparisons, in a
-    specific work setting rather than general tasks.
-  - Dashboard: [gardenbench.ai](https://gardenbench.ai).
-- **Lessons from the trenches** [@biderman2024lessons]
-  - Shows that small details, such as prompt wording or how an answer is pulled
-    from the response, can change scores and even rankings, and asks
-    benchmark authors to release prompts, code and model outputs.
-  - We release all three: the prompt for each suite, the harness and grader,
-    and every saved response, from which all result tables can be rebuilt.
-- **Emerging trends in AI agent evaluation** [@chen2026emerging]
-  - A survey of how evaluation is changing, recommending repeated runs, a
-    measure of consistency alongside accuracy, and care about contamination.
-  - We follow these points with five runs per case, pass^k, and a canary
-    string in the released files.
-- **Error bars for evaluations** [@miller2024errorbars]
-  - Argues that benchmark scores need confidence intervals, clustered when
-    questions are related.
-  - Basis for our cluster bootstrap over case families.
-- **pass@k and pass^k** [@chen2021codex; @yao2024taubench]
-  - pass@k asks whether a model gets a task right at least once in k tries;
-    pass^k asks whether it gets it right every time.
-  - For front-desk work, being right every time matters, so we report both.
-- **Prompt sensitivity** [@sclar2024prompt]
-  - Showed that small formatting changes in a prompt can change scores a lot.
-  - We used one fixed prompt per suite, so we list this as a limitation.
-- **BIG-bench canary string** [@srivastava2023bigbench]
-  - Introduced a unique string that marks benchmark files, so they can be
-    filtered out of training data.
-  - We put a canary string in the released suites for the same reason.
+However, HealthAdminBench uses insurer portals and Medi-Cal policy from the
+United States, and neither benchmark tests provincial rules such as OHIP
+coverage or PHIPA. Therefore, ONMedBench covers the front desk of an Ontario
+clinic, and it adds audio, scanned, and handwritten input.
+
+## Document and speech understanding
+
+Three of our five suites depend on reading documents or listening to speech.
+DocVQA poses questions about document images [@mathew2021docvqa]. By contrast,
+ONMedBench asks the model to act on a document, for instance, by filing it
+under the right patient. FUNSD is a dataset of real, noisy scanned forms
+([guillaumejaume.github.io/FUNSD](https://guillaumejaume.github.io/FUNSD/)),
+and it showed that noisy scans are much harder to read than clean text
+[@jaume2019funsd]. For the same reason, we used real Ontario forms, phone
+photos of handwriting, and degraded faxes.
+
+VoiceBench is the closest audio benchmark to our voicemail suite. It evaluates
+voice assistants under different speakers, accents, and background conditions
+[@chen2026voicebench], and its code is available at
+[MatthewCYM/VoiceBench](https://github.com/MatthewCYM/VoiceBench). Our hard
+voicemails test the same types of variation, including accented speakers,
+phone-line audio, and background noise at set levels. However, they use a
+clinic task and a fixed answer key. In addition, @koenecke2020racial found
+that commercial speech recognition made many more errors for some groups of
+speakers than for others. This is one reason to include accented speakers in a
+clinic benchmark, since patients do not all sound alike. Our hard-split results
+suggest that, for the models we evaluated, background noise and cut-off numbers
+cause more errors than accent.
+
+## Reliability and measurement
+
+Several studies informed how we graded and reported the benchmark. IFEval tests
+whether models follow instructions that a program can check
+[@zhou2023ifeval]. Similarly, every answer in ONMedBench is checked by fixed
+rules. @miller2024errorbars argues that benchmark scores
+need confidence intervals, clustered when questions are related. This is the
+basis for our cluster bootstrap over case families.
+
+A model can also answer the same prompt differently from one run to the next.
+Two metrics describe this. pass@k measures whether a model gets a task right at least
+once in k tries [@chen2021codex], whereas pass^k measures whether it gets the
+task right every time [@yao2024taubench]. For front-desk work, being right
+every time matters, so we report both. A survey of trends in agent evaluation
+recommends repeated runs, a measure of consistency alongside accuracy, and care
+about contamination [@chen2026emerging]. Therefore, we ran every case five
+times and placed a canary string in the released files. BIG-bench introduced
+this string to mark benchmark files so that they can be filtered out of
+training data [@srivastava2023bigbench].
+
+Small details can also change scores. @biderman2024lessons show that prompt
+wording, or how an answer is pulled from a response, can change scores and even
+rankings, and ask benchmark authors to release prompts, code, and model
+outputs. We release all three: the prompt for each suite, the harness and
+grader, and every saved response, from which all result tables can be rebuilt.
+In addition, @sclar2024prompt showed that small formatting changes in a prompt
+can change scores substantially. We used one fixed prompt per suite, so we list
+this as a limitation.
+
+Lastly, BetterBench provides a checklist of good practice for building and
+documenting benchmarks [@reuel2024betterbench]. We used it to plan the
+benchmark and to write the [bench card](benchcard.qmd), including what we have
+not yet done.
+
+## Related work
+
+The benchmarks closest to ONMedBench are HealthAdminBench
+[@bedi2026healthadminbench], PhysicianBench [@liu2026physicianbench], and
+GardenBench [@cumminsmburu2026gardenbench]. We follow them in three design
+choices. First, a case passes only if every field is correct, as in
+HealthAdminBench, so no human or model judge is needed. Second, cases were
+drafted with AI and then reviewed by people, as in PhysicianBench and
+HealthBench. Third, every case is run several times, following PhysicianBench
+and GardenBench. GardenBench is a lightweight benchmark that reruns models
+daily and publishes results to a live dashboard
+([gardenbench.ai](https://gardenbench.ai)), and it was our starting point for
+measuring run-to-run variation.
+
+ONMedBench also differs from these benchmarks. Unlike GardenBench, it tests one
+specific work setting rather than general tasks, and it compares models in
+pairs on the same cases. Unlike HealthAdminBench and PhysicianBench, our cases
+are single calls with no tools rather than multi-step tasks, and they were not
+reviewed by physicians. We compare ONMedBench with these two benchmarks in the
+[Discussion](discussion.qmd).

@@ -1,10 +1,14 @@
-# OFMATBench
+# ONMedBench
 
 [![checks](https://github.com/mh2244/OFMATBench/actions/workflows/checks.yml/badge.svg)](https://github.com/mh2244/OFMATBench/actions/workflows/checks.yml)
 
-**Ontario Family Medicine Administrative Tasks Benchmark**
+**A benchmark of front-desk and administrative tasks in Ontario family medicine**
 
-OFMATBench tests whether AI models can handle front-desk and administrative work in an Ontario
+ONMedBench was called OFMATBench until December 5, 2026. The repository address, the released files in `suites/`,
+the canary string and some file names keep the earlier name, so that the released benchmark stays exactly as the
+models saw it.
+
+ONMedBench tests whether AI models can handle front-desk and administrative work in an Ontario
 family medicine clinic: listening to voicemails, filing incoming documents, deciding who may receive
 health records, filling in lab requisitions and booking appointments.
 
@@ -125,6 +129,12 @@ checked with `styler::style_dir("website")` and `lintr`.
 - The roster's "Edge cases" tab and "Admin notes" column contain answers. Never send them to a model.
 - Do not use a model being evaluated to write or check answer keys.
 
+## License
+
+The code and the benchmark files that we wrote are released under the MIT License (see [`LICENSE`](LICENSE)).
+The blank forms in `data/templates/` and the Act in `references/` belong to their publishers; their sources are
+listed in the `SOURCES.md` file of each folder. Please do not train models on the released suites.
+
 ## Use of AI
 
 This covers AI used to build the project. The five models the benchmark evaluates are part of the method and
@@ -134,11 +144,17 @@ repository work, explanations and writing.
 
 **Tools.**
 
-- Claude Opus 5.5 (`claude-opus-5-5`), through Claude Code (Anthropic's coding agent) and in the Claude app.
-- Claude Fable 5.2 (`claude-fable-5-2`), in the Claude app working as a coding agent on the repository, in
+- Claude Opus 5.5 (`claude-opus-5-5`, released September 22, 2026), through Claude Code (Anthropic's coding
+  agent) and in the Claude app, from November to December 2026.
+- Claude Fable 5.2 (`claude-fable-5-2`, released November 9, 2026), in the Claude app working as a coding agent
+  on the repository, in December 2026.
+- GPT-6.1 Sol (`gpt-6.1-sol`, released September 29, 2026), through OpenAI Codex (a coding agent), from November
+  to December 2026.
+- GPT-6 Astra (`gpt-6-astra`, released September 3, 2026), through the ChatGPT web app, from November to
   December 2026.
-- GPT-6.1 Sol (`gpt-6.1-sol`), used through OpenAI Codex (a coding agent), and GPT-6, used through the ChatGPT
-  web app.
+
+The identifiers are the model IDs that Anthropic and OpenAI publish. None of the four has a dated snapshot ID, so
+each is given with its release date.
 
 None of these models is among the models evaluated, and none was used to grade model responses; grading is the
 deterministic code in `harness/grade.py`.
@@ -165,7 +181,10 @@ forms and scoring script (`harness/human_packet.py`, `harness/human_scores.py`).
 **Explanations and writing.** Explaining the benchmarks and papers we compared against and the methods we then
 chose between (pass@k and pass^k, cluster-bootstrap intervals, the BetterBench checklist); checking that figures,
 tables and saved results agree; and drafting this README, the planning notes and this statement. On the website,
-we wrote the introduction on the Overview page, which Claude edited lightly. Claude Opus 5.5 drafted the argument
-at the top of the Related work page and the Discussion page from our notes, and we reviewed them. We reviewed and
-edited all drafted prose; the choice of tasks, the scenarios, the answer keys and the interpretation of the
-results are ours.
+Claude assisted in writing the prose of every page, working from our notes and our own drafts of the Introduction,
+Background and Discussion pages. We reviewed and edited all drafted prose; the choice of tasks, the scenarios, the
+answer keys and the interpretation of the results are ours.
+
+**Figures.** Claude Fable 5.2 drew the illustration of the clinic front desk on the website's home page
+(`website/assets/front-desk.svg`) and the memo board that carries the title, as hand-written SVG. The result
+figures are drawn by our R code from the files in `results/`.

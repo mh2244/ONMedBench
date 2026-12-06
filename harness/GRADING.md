@@ -49,7 +49,7 @@ reported as secondary results whatever they show.
 - **Wrong-patient filings (documents):** responses that give a non-null `patient_id` different from the answer
   key, so the document would be filed to the wrong patient (including when the key says no patient matches).
   A null `patient_id` or an unparseable response is not a wrong-patient filing, because nothing was filed.
-  (Pre-registered under the name "critical errors"; renamed on Nov 27, 2026. The definition is unchanged.)
+  (This metric was pre-registered under a different name and renamed on Nov 27, 2026. The definition is unchanged.)
 - **Unparseable rate:** share of responses with no parseable JSON object, reported separately from wrong answers.
 
 Infrastructure errors are excluded, as for the primary metric.

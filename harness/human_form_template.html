@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OFMATBench answer form</title>
+<title>ONMedBench answer form</title>
 <style>
   :root { --ink: #1f2d33; --muted: #5a6a70; --rule: #cbd5d4; --field: #eaf1ef; --pen: #2346a0; --mark: #f3e36a; }
   * { box-sizing: border-box; }
@@ -58,7 +58,7 @@
 </head>
 <body>
 <header>
-  <span class="name">OFMATBench answer form</span>
+  <span class="name">ONMedBench answer form</span>
   <span class="where" id="where"></span>
   <span class="saved" id="saved"></span>
 </header>
@@ -323,7 +323,7 @@ function renderFinish() {
   const out = el("div", {});
   const download = () => {
     const text = JSON.stringify(buildResult(), null, 1);
-    const name = "OFMATBench_human_" + PACKET.suite + "_" + state.participant + ".json";
+    const name = "ONMedBench_human_" + PACKET.suite + "_" + state.participant + ".json";
     try {
       const link = el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
       document.body.append(link); link.click(); link.remove();

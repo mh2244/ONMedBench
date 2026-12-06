@@ -18,20 +18,74 @@ field_acc <- read_field_accuracy("test") |>
 field_by_field <- read_field_by_field("test") |>
   bind_rows(read_field_by_field("hard"))
 scores <- read_scores()
+
+# Numbers quoted in the running text.
+overall <- by_suite |> filter(suite == "ALL")
+top_test <- overall |>
+  filter(split == "test") |>
+  arrange(desc(pass1))
+drops <- overall |>
+  select(model, split, pass1) |>
+  pivot_wider(names_from = split, values_from = pass1) |>
+  mutate(drop = test - hard) |>
+  arrange(desc(drop))
+gaps <- overall |>
+  filter(split == "test") |>
+  mutate(gap = pass1 - passhat5) |>
+  arrange(gap)
+steady <- gaps[1, ]
+varied <- gaps[nrow(gaps), ]
+low_release <- by_suite |>
+  filter(suite == "authorization", split == "hard") |>
+  arrange(pass1)
+
+paired_all <- paired |> filter(suite == "ALL")
+pairs_apart <- function(split) {
+  sum(paired_all$ci_excludes_zero[paired_all$split == split] == 1)
+}
+apart_hard <- paired_all |> filter(split == "hard", ci_excludes_zero == 1)
+all_one_model <- all(
+  apart_hard$model_a == drops$model[1] | apart_hard$model_b == drops$model[1]
+)
+
+unread <- field_acc |>
+  group_by(model, split) |>
+  summarise(
+    rate = sum(unparseable) / sum(responses),
+    doc_resp = sum(responses[suite == "documents"]),
+    .groups = "drop"
+  ) |>
+  arrange(desc(rate))
+
+run_cost <- scores |>
+  filter(split %in% c("test", "hard")) |>
+  group_by(model) |>
+  summarise(
+    per_1000 = 1000 * sum(cost_usd, na.rm = TRUE) / n(),
+    latency = median(latency_s, na.rm = TRUE),
+    .groups = "drop"
+  )
+cheapest <- run_cost |> arrange(per_1000)
+fastest <- run_cost |> arrange(latency)
+secs <- function(x) formatC(x, format = "f", digits = 1)
 ```
 
-<!-- TODO(team): rewrite prose in your own words. Every number on this page is
-computed from results/; do not type numbers by hand. -->
+We present results for five models on the v1.0 test split (90 cases) and the
+v1.1 hard split (50 cases). All scores are pass@1 with 95 percent intervals, as
+described in [Data and methods](benchmark.qmd#grading). We begin by comparing
+overall model performance, first by model, then by suite. We then compare the
+models with simple baselines and with human volunteers. Lastly, we analyze
+run-to-run reliability, paired differences between models, the hard voicemails,
+secondary metrics, and run cost.
 
-All scores are **pass@1**: the share of a model's five runs that were fully
-correct, averaged over cases [@chen2021codex]. Intervals are 95% cluster-bootstrap
-intervals with cases resampled by family (10,000 resamples), so that cases built
-from the same scenario are not treated as independent
-[@efron1979bootstrap; @miller2024errorbars]. When a model solved every case in
-every run, the bootstrap interval collapses to a single point, so we report the
-Wilson interval on the number of cases instead [@wilson1927].
+## Aggregate performance
 
-## Overall
+The overall pass@1 achieved by each model on each split is presented in
+@tbl-overall. The highest performing model on the v1.0 test split was
+`r name_model(top_test$model[1])`, followed closely by
+`r name_model(top_test$model[2])`, which respectively achieved pass@1 scores of
+`r pct0(top_test$pass1[1])` percent and `r pct0(top_test$pass1[2])` percent.
+The remaining three models scored `r fmt_range(top_test$pass1[3:5])`.
 
 ```{r}
 #| label: tbl-overall
@@ -55,7 +109,23 @@ by_suite |>
   site_table()
 ```
 
-## By suite
+On the v1.1 hard split, every model scored lower, and overall pass@1 ranged
+from `r fmt_range(overall$pass1[overall$split == "hard"])`.
+`r name_model(drops$model[1])` decreased the most, from
+`r pct0(drops$test[1])` percent to `r pct0(drops$hard[1])` percent. However,
+the intervals of most models overlap on both splits. Therefore, we list the
+models in the same order on every page and do not treat this order as a
+ranking.
+
+## Performance by suite
+
+Scores grouped by suite are presented in @tbl-by-suite. On the v1.0 test
+split, four of the five suites were near the ceiling. Models scored
+`r suite_range(by_suite, "documents", "test")` on documents,
+`r suite_range(by_suite, "scheduling", "test")` on scheduling,
+`r suite_range(by_suite, "authorization", "test")` on records release, and
+`r suite_range(by_suite, "forms", "test")` on lab requisition. By contrast,
+voicemail scores ranged from `r suite_range(by_suite, "voicemail", "test")`.
 
 ```{r}
 #| label: tbl-by-suite
@@ -83,14 +153,21 @@ by_suite |>
   site_table(align = c("l", "l", rep("r", 5)))
 ```
 
-## How far above guessing {#baselines}
+The hard split widened this difference. Voicemail scores ranged from
+`r suite_range(by_suite, "voicemail", "hard")` on the hard split, whereas lab
+requisition scores remained at `r suite_range(by_suite, "forms", "hard")`. Records release scores
+ranged from `r suite_range(by_suite, "authorization", "hard")` on the hard
+split. The lowest of these scores was achieved by
+`r name_model(low_release$model[1])`.
 
-To show where the floor is, we scored answers that need no understanding of
-the case: the most common answer in each suite, and for two suites a simple
-rule. These baselines were added after the model results; the rules were written
-down in
+## Comparison with simple baselines {#baselines}
+
+To locate the floor of each suite, we scored answers that need no understanding
+of the case: the most common answer in each suite and, for two suites, a simple
+rule. We added these baselines after the model results. However, we wrote down
+their rules in
 [`harness/POSTHOC.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/POSTHOC.md)
-before they were run.
+before running them.
 
 ```{r}
 #| label: tbl-baselines
@@ -138,17 +215,181 @@ auth_every <- read_baselines() |>
   filter(baseline == "Most common decision, every clause")
 ```
 
-Every model is far above every simple rule, including in the four suites where
-models are near the ceiling. The records-release baseline exposes one weakness
-of our grading: the grader accepts extra policy clauses, so an answer that lists
-every clause always passes that field, and guessing the most common decision
-then scores `r fmt_pct(min(auth_every$score), 0)` to
-`r fmt_pct(max(auth_every$score), 0)`%. We report this as a limitation rather
-than changing the frozen grader.
+Every model scored far above every baseline, including in the four suites
+where models were near the ceiling (@tbl-baselines). The records-release
+baseline exposes one weakness in our grading. The grader accepts extra policy
+clauses, so an answer that lists every clause always passes that field. As a
+result, guessing the most common decision and listing every clause scored
+`r fmt_range(auth_every$score)` across the two splits. We report this as a
+limitation and did not change the frozen grader.
 
-<!-- TODO(team): consider reporting how many model answers list every clause. -->
+## Comparison with human volunteers {#human-baseline}
 
-## Run-to-run stability
+To compare the models with people, two volunteers answered the odd-numbered
+cases, which amounted to 13 or 14 cases per suite from both splits. Each
+volunteer was a friend of a team member. One volunteer answered the voicemail,
+documents, and scheduling suites, and the other answered the records release
+and lab requisition suites, so each suite was answered by one person. Neither
+volunteer was involved in creating the benchmark, and neither had seen the
+cases before answering them. The volunteers
+received the same prompt, word for word, and the same input files as the
+models. They used no AI tools and no web search, and they had no time limit. We
+collected this baseline after the model results, and we wrote down its rules
+beforehand in
+[`harness/POSTHOC.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/POSTHOC.md).
+
+```{r}
+#| label: fig-human
+#| fig-height: 3.4
+#| fig-cap: >
+#|   **A volunteer matches the models on documents and scheduling and falls well
+#|   below them on voicemail and lab requisition.** Blue dot: share of cases one
+#|   volunteer answered fully correctly, with a 95% Wilson interval. Grey marks:
+#|   pass@1 of each of the five models on the same cases. Each suite has 8 or 9
+#|   v1.0 test cases and 5 hard cases, so the intervals are wide.
+human_cases <- read_human_cases()
+
+human <- human_cases |>
+  group_by(suite, split) |>
+  summarise(cases = n(), right = sum(correct), .groups = "drop") |>
+  mutate(score = right / cases)
+human <- bind_cols(human, wilson(human$right, human$cases))
+
+models_same <- model_pass1_on(scores, human_cases$case_id)
+
+who_levels <- c("One volunteer", "Five models (pass@1)")
+human_plot <- human |>
+  mutate(
+    who = factor(who_levels[1], who_levels),
+    panel = label_split(split)
+  )
+models_plot <- models_same |>
+  mutate(
+    who = factor(who_levels[2], who_levels),
+    panel = label_split(split)
+  )
+
+ggplot(mapping = aes(y = label_suite_axis(suite))) +
+  geom_point(
+    data = models_plot,
+    aes(x = pass1, colour = who, shape = who), size = 4
+  ) +
+  geom_linerange(
+    data = human_plot,
+    aes(xmin = lo, xmax = hi), colour = col_pen, linewidth = 0.7, alpha = 0.6
+  ) +
+  geom_point(
+    data = human_plot,
+    aes(x = score, colour = who, shape = who), size = 2.8
+  ) +
+  facet_wrap(~panel, nrow = 1) +
+  scale_colour_manual(values = setNames(c(col_pen, col_muted), who_levels)) +
+  scale_shape_manual(values = setNames(c(16, 124), who_levels)) +
+  pct_axis +
+  labs(x = "Cases fully correct (%)", y = NULL) +
+  theme_ofm() +
+  theme_tiles()
+```
+
+```{r}
+#| label: tbl-human
+#| tbl-cap: >
+#|   **One volunteer and the five models on the same cases.** A case is correct
+#|   only when every field matches the answer key, graded by the same code as
+#|   the models. Volunteer intervals are 95% Wilson intervals over cases. The
+#|   model column gives the lowest and highest pass@1 among the five models.
+models_range <- models_same |>
+  group_by(suite, split) |>
+  summarise(lowest = min(pass1), highest = max(pass1), .groups = "drop")
+
+human |>
+  left_join(models_range, by = c("suite", "split")) |>
+  arrange(match(suite, names(suite_labels)), desc(split)) |>
+  transmute(
+    Suite = ifelse(split == "test", suite_labels[suite], ""),
+    Split = split_labels[split],
+    `Volunteer correct` = paste0(right, " of ", cases),
+    `Volunteer (%)` = fmt_ci(score, lo, hi),
+    `Models, lowest to highest (%)` = paste0(
+      fmt_pct(lowest), " to ", fmt_pct(highest)
+    )
+  ) |>
+  site_table(align = c("l", "l", "r", "r", "r"))
+
+count_cases <- function(d) paste0(sum(d$correct), " of ", nrow(d))
+has_field <- function(x, field) {
+  vapply(strsplit(x, ";"), \(parts) field %in% parts, logical(1))
+}
+h_vm <- human_cases |> filter(suite == "voicemail")
+h_doc <- human_cases |> filter(suite == "documents")
+h_sch <- human_cases |> filter(suite == "scheduling")
+h_auth <- human_cases |> filter(suite == "authorization")
+h_lab <- human_cases |> filter(suite == "forms")
+vm_name_wrong <- sum(has_field(h_vm$wrong_fields, "patient_name"))
+vm_name_blank <- sum(has_field(h_vm$blank_fields, "patient_name"))
+lab_only_payer <- sum(h_lab$wrong_fields == "payer")
+form_seconds <- human_cases |>
+  filter(!is.na(seconds)) |>
+  group_by(suite) |>
+  summarise(median = median(seconds), .groups = "drop")
+```
+
+The scores of the volunteers and the models on the same cases are presented in
+@fig-human and @tbl-human. On documents and scheduling, the volunteer performed
+at the level of the models, with `r count_cases(h_doc)` documents cases and
+`r count_cases(h_sch)` scheduling cases correct. Every miss was on the hard
+split. The volunteer scored lower on records release
+(`r count_cases(h_auth)`). The volunteer for voicemail, documents, and
+scheduling spent a median of `r round(min(form_seconds$median))` to
+`r round(max(form_seconds$median))` seconds on a task.
+
+The two lowest scores resulted mainly from conventions that our prompts do not
+state. First, on voicemail (`r count_cases(h_vm)`), the patient's name was
+wrong in `r vm_name_wrong` of the `r nrow(h_vm)` voicemails, and the volunteer
+left it blank in `r vm_name_blank` of them. When callers phone about
+themselves, the answer key repeats the caller's name as the patient's name.
+However, the volunteer read the name as not stated, which the prompt says to
+leave empty. Most of the remaining errors were names spelled differently from
+the key, which a listener cannot know from the recording alone.
+
+Second, on lab requisition (`r count_cases(h_lab)`), the payer was the only
+wrong field in `r lab_only_payer` of the `r nrow(h_lab)` cases. The chart
+extracts do not name a payer, and the prompt gives no default. The volunteer
+answered that the payer was missing or left it blank, whereas the key expects
+OHIP-insured. When the payer is left out of the comparison,
+`r sum(h_lab$correct_without_payer)` of the `r nrow(h_lab)` cases are correct.
+We added this check after seeing the answers, and the key and the grading are
+unchanged.
+
+By contrast, the models followed both conventions without being told. We
+report the scores as graded. However, we interpret these two differences as
+weaknesses in our prompts rather than as a measure of how well people listen or
+fill in forms. Therefore, a future version should state both conventions in the
+prompts.
+
+::: {.caveat}
+Each suite was answered by a single volunteer, and there were two volunteers in
+total. We had no funding to pay participants and little time, so we could not
+recruit more people. Therefore, these results do not describe people in
+general. During the scheduling suite, the volunteer asked how to answer an
+annual physical, which needs two slots, and was told to pick the first. The
+prompt does not state this. Records release and lab requisition were collected
+with a separate form that did not record time on task.
+:::
+
+## Run-to-run reliability
+
+Because every case was run five times, we can measure whether a model gives the
+same answer to the same prompt. @fig-stability compares pass^5, the share of
+cases solved in all five runs, with pass@5, the share solved in at least one
+run. The two Gemini models gave the same answer on almost every run. For
+instance, `r name_model(steady$model)` achieved a pass@1 of
+`r pct0(steady$pass1)` percent on the v1.0 test split and solved
+`r pct0(steady$passhat5)` percent of cases in all five runs. By contrast,
+`r name_model(varied$model)` achieved a pass@1 of `r pct0(varied$pass1)`
+percent but solved only `r pct0(varied$passhat5)` percent of cases in all five
+runs. As a result, a single run of the other three models can over- or
+under-state their accuracy.
 
 ```{r}
 #| label: fig-stability
@@ -178,8 +419,12 @@ by_suite |>
     limits = c(0.4, 1), breaks = seq(0.4, 1, 0.2)
   ) +
   labs(x = "Share of cases (%)", y = NULL) +
-  theme_ofm()
+  theme_ofm() +
+  theme_tiles()
 ```
+
+@fig-cases shows the same pattern case by case. Cases in the middle shades are
+those where the answer of a model changed between runs.
 
 ```{r}
 #| label: fig-cases
@@ -216,13 +461,20 @@ per_case |>
   labs(x = "Share of cases (%)", y = NULL) +
   guides(fill = guide_legend(nrow = 1, title.position = "left")) +
   theme_ofm() +
+  theme_tiles() +
   theme(legend.title = element_text(colour = col_muted, size = rel(0.9)))
 ```
 
-## Paired differences {#paired-differences}
+## Paired differences between models {#paired-differences}
 
-Each model pair is compared on the same cases, so the interval for a difference
-is narrower than the two separate intervals suggest.
+We compared each pair of models on the same cases. As a result, the interval
+for a difference is narrower than the two separate intervals suggest. Of the
+`r sum(paired_all$split == "test")` pairs of models, the interval for the
+overall difference excluded zero for `r pairs_apart("test")` pairs on the v1.0
+test split and `r pairs_apart("hard")` pairs on the v1.1 hard split
+(@fig-paired). `r if (all_one_model) paste0("All of the pairs that differed on the hard split involved ", name_model(drops$model[1]), ".") else ""`
+Therefore, most differences between models are within the uncertainty of the
+benchmark.
 
 ```{r}
 #| label: fig-paired
@@ -254,10 +506,15 @@ paired |>
   )) +
   scale_x_continuous(labels = function(x) paste0(x * 100)) +
   labs(x = "Difference in pass@1 (percentage points)", y = NULL) +
-  theme_ofm()
+  theme_ofm() +
+  theme_tiles()
 ```
 
 ## Voicemail on the hard split
+
+The share of correct runs on each hard voicemail is presented in
+@fig-voicemail-hard. Background noise and a cut-off phone number caused more
+errors than accented speech did.
 
 ```{r}
 #| label: fig-voicemail-hard
@@ -313,23 +570,24 @@ vm |>
 ```
 
 ::: {.caveat}
-Several hard voicemails say a dose aloud ("twenty milligrams"). Models often
-include it in the medication field ("Celexa 20 mg"), which the frozen grader
-scores as wrong, and the prompt does not say whether doses belong in that field.
-The frozen score stays the primary result; the rescoring below shows how much
-of the hard-split voicemail drop this explains.
+Several hard voicemails state a dose aloud ("twenty milligrams"). Models often
+included it in the medication field ("Celexa 20 mg"), which the frozen grader
+scores as wrong. The prompt does not say whether doses belong in that field.
+The frozen score remains the primary result, and the rescoring below shows how
+much of the decrease on the hard voicemails this explains.
 :::
 
 ### Medication answers without the dose {#medication-posthoc}
 
 We rescored every saved response with a looser medication rule that ignores
-doses, frequencies and dosage forms, so "Ventolin inhaler" and "Celexa 20 mg"
-match keys of "Ventolin" and "Celexa". All other fields are graded as before.
-Two versions were written down before they were run: one removing doses only
-(rule A) and one also removing dosage forms (rule B). After seeing the results we
-chose rule B, because a dosage form names the same medication; rule A is kept in
-the output files. This analysis was added after the results and is exploratory;
-the frozen score is still the primary result.
+doses, frequencies, and dosage forms. Under this rule, "Ventolin inhaler" and
+"Celexa 20 mg" match keys of "Ventolin" and "Celexa". All other fields were
+graded as before. We wrote down two versions of the rule before running them:
+one that removes doses only (rule A) and one that also removes dosage forms
+(rule B). After seeing the results, we chose rule B, because a dosage form
+names the same medication. Rule A is kept in the output files. This analysis
+was added after the results and is exploratory. Therefore, the frozen score is
+still the primary result.
 
 ```{r}
 #| label: fig-medication-posthoc
@@ -385,21 +643,26 @@ med_test <- read_medication_posthoc() |>
   summarise(change = max(pass1) - min(pass1), .groups = "drop")
 ```
 
-On the hard split, voicemail responses with a wrong medication field fall from
-`r err("Frozen rule")` under the frozen rule to `r err("B: dose and form removed")`
-under the dose-insensitive rule (`r err("A: dose removed")` if only doses are
-removed). The remaining errors are wrong or missing drug names. The looser rule
-has its own weakness: because the answer keys hold no doses, a wrong dose
-("Celexa 40 mg" for a spoken "twenty milligrams") also counts as correct. A
-future version should say in the prompt whether doses belong in the field, or put
-them in the key. On the v1.0 test split `r if (max(med_test$change) == 0) "no model's score changes" else paste0("the largest change for any model is ", fmt_pct(max(med_test$change)), " points")`,
-so the v1.0 results are not affected. Intervals for every model, rule and split are in
-`results/posthoc_medication/`.
+The dose-insensitive rule raised hard-split voicemail scores for every model
+(@fig-medication-posthoc). On the hard split, voicemail responses with a wrong
+medication field decreased from `r err("Frozen rule")` under the frozen rule to
+`r err("B: dose and form removed")` under the dose-insensitive rule
+(`r err("A: dose removed")` if only doses are removed). The remaining errors
+were wrong or missing drug names. On the v1.0 test split,
+`r if (max(med_test$change) == 0) "no model's score changed" else paste0("the largest change for any model was ", fmt_pct(max(med_test$change)), " points")`.
+As a result, the v1.0 results are not affected.
+
+One limitation of the looser rule is that the answer keys hold no doses.
+Therefore, a wrong dose ("Celexa 40 mg" for a spoken "twenty milligrams") also
+counts as correct. A future version should state in the prompt whether doses
+belong in the field, or include doses in the key. Intervals for every model,
+rule, and split are in `results/posthoc_medication/`.
 
 ## Secondary metrics {#secondary-metrics}
 
-These metrics were fixed before any test results were seen and do not change the
-primary score.
+We fixed three secondary metrics before seeing any test results. These metrics
+do not change the primary score. Field accuracy, unreadable responses, and
+wrong-patient filings are presented in @tbl-secondary.
 
 ```{r}
 #| label: tbl-secondary
@@ -436,6 +699,17 @@ field_acc |>
   site_table(align = c("l", "l", "r", "r", "r"))
 ```
 
+Wrong-patient filings were rare. Across both splits, `r nrow(wrong_patient)`
+of the `r fmt_int(sum(unread$doc_resp))` document responses named a patient
+other than the correct one. Unreadable responses were mostly empty responses
+that hit the 4,000-token limit. The highest rate was
+`r pct0(unread$rate[1])` percent, for `r name_model(unread$model[1])` on the
+`r split_labels[unread$split[1]]` split.
+
+Voicemail field accuracy on the v1.0 test split is presented in
+@tbl-voicemail-fields. Names caused most voicemail errors, whereas date of
+birth and priority were always correct.
+
 ```{r}
 #| label: tbl-voicemail-fields
 #| tbl-cap: >
@@ -457,12 +731,13 @@ field_by_field |>
   site_table()
 ```
 
-## Cost and response time {#cost}
+## Run cost and response time {#cost}
 
-The reported runs cost `r fmt_usd(sum(scores$cost_usd[scores$split %in% c("test", "hard")]))`
-in total. With the `r fmt_int(sum(scores$split == "dev"))`-call pilot used only
-to test the harness, every run of the benchmark cost
-`r fmt_usd(sum(scores$cost_usd))`.
+The reported runs cost
+`r fmt_usd(sum(scores$cost_usd[scores$split %in% c("test", "hard")]))` USD in
+total. Including the `r fmt_int(sum(scores$split == "dev"))`-call pilot that
+was used only to test the harness, all runs of the benchmark cost
+`r fmt_usd(sum(scores$cost_usd))` USD.
 
 ```{r}
 #| label: tbl-cost
@@ -493,5 +768,11 @@ scores |>
   site_table(align = c("l", "l", "r", "r", "r", "r"))
 ```
 
-<!-- TODO(team): add random and simple-rule baselines as reference rows
-(computed after the model results; label them as such). -->
+Cost and response time per model are presented in @tbl-cost. Across both
+splits, the least expensive model was `r name_model(cheapest$model[1])`, at
+`r fmt_usd(cheapest$per_1000[1])` USD per 1,000 calls, and the most expensive
+was `r name_model(cheapest$model[5])`, at `r fmt_usd(cheapest$per_1000[5])` USD
+per 1,000 calls. `r name_model(fastest$model[1])` had the shortest median
+response time (`r secs(fastest$latency[1])` seconds), and
+`r name_model(fastest$model[5])` had the longest
+(`r secs(fastest$latency[5])` seconds).

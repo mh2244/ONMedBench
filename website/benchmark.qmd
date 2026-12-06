@@ -1,6 +1,6 @@
 ---
-title: "The benchmark"
-subtitle: "Five front-desk tasks, 150 cases, one answer key per case."
+title: "Data and methods"
+subtitle: "Five suites, two splits, and one answer key per case."
 ---
 
 ```{r}
@@ -14,19 +14,20 @@ cases_per_suite <- per_case |>
 n_split <- function(s) sum(cases_per_suite$n[cases_per_suite$split == s])
 
 scores <- read_scores()
+n_calls <- table(scores$split)
 ```
 
-<!-- TODO(team): rewrite prose in your own words; keep the structure. -->
+## Developing the suites
 
-## How the benchmark is organized
-
-A score always refers to one level of this hierarchy. Fields are graded, a case
-is correct when all its fields are, suite scores average over cases, and the two
-splits are reported separately.
+ONMedBench consists of `r n_split("test") + n_split("hard")` individual cases
+organized into five suites and two splits. A score always refers to one level
+of the hierarchy below. Fields are graded, a case is correct when all of its
+fields are correct, suite scores average over cases, and the two splits are
+reported separately.
 
 ::: {.hierarchy}
 ::: {.level}
-[OFMATBench]{.lvl-name} [frozen at git tags `v1.0` and `v1.1`]{.lvl-note}
+[ONMedBench]{.lvl-name} [frozen at git tags `v1.0` and `v1.1`]{.lvl-note}
 
 ::: {.level}
 [Split]{.lvl-name} [`r n_split("test")` v1.0 test cases and `r n_split("hard")` v1.1 hard cases, reported separately; 10 dev cases used only to debug the harness]{.lvl-note}
@@ -46,7 +47,16 @@ splits are reported separately.
 :::
 :::
 
-## The five suites
+### Suites
+
+Each suite copies one job at the front desk of a family clinic. A brief
+overview of each suite, with its input and its answer fields, is available in
+@tbl-suites. We distinguish between audio, image, and text input because the
+three place different demands on a model. Voicemail cases provide only a
+recording, with no transcript. Documents and records-release cases provide
+scanned pages or photographs. Lab requisition and scheduling cases provide
+text. In all suites, the correct answer can be found in the input and the
+prompt, meaning that web searching is not required.
 
 ```{r}
 #| label: tbl-suites
@@ -102,55 +112,119 @@ suite_desc |>
   site_table(align = c("l", "l", "l", "r", "r"))
 ```
 
-Where a real Ontario template exists, cases use it: the Information and
-Privacy Commissioner's access request form [@ipc2004access], the Ontario Health
-atHome authorization form [@ohah2024authorization], the Ontario Laboratory
-Requisition [@ontario2026olr], the PHQ-9 and GAD-7 questionnaires
-[@kroenke2001phq9; @spitzer2006gad7] and the MedsCheck Personal Medication
-Record [@ontario2022medscheck].
-The records policy is a simplified version of the Personal Health Information
-Protection Act [@phipa2004].
+Where a real Ontario template exists, our cases use it. These templates are the
+access request form of the Information and Privacy Commissioner
+[@ipc2004access], the Ontario Health atHome authorization form
+[@ohah2024authorization], the Ontario Laboratory Requisition
+[@ontario2026olr], the PHQ-9 and GAD-7 questionnaires [@kroenke2001phq9;
+@spitzer2006gad7], and the MedsCheck Personal Medication Record
+[@ontario2022medscheck]. The records policy is a simplified version of the
+Personal Health Information Protection Act [@phipa2004].
 
-## How the cases were made
+### Case construction
 
-- **Ideas and plans.** The team (Maggie Huang, Jingxuan (Amelia) Feng and
-  Coco Liu) chose the suites, including the use of
-  voicemails and real forms such as the mental health questionnaires, and
-  planned the scenarios for each suite together.
-- **Drafting and editing.** Claude Opus 5.5 wrote first drafts of the cases
-  from these plans. Maggie edited the odd-numbered cases in every suite and
-  Amelia the even-numbered ones. Each checked that the case matched the
-  original idea and made the cases sound more human and more varied: in the
-  first drafts, callers gave their details in the same order with the same
-  sentence structure, so we changed the order and wording and added filler
-  words.
-- **Review.** Maggie and Amelia then reviewed each other's cases, reading the
-  prompt, the scenario and the answer key. A case was released only after a
-  reviewer other than its author marked it final. Maggie checked the medical
-  content (see the limitations in the [bench card](benchcard.qmd)).
-- **v1.0 (100 cases).** Two cases per suite were set aside as dev cases for
-  testing the harness; the remaining 90 are the test split.
-- **v1.1 hard split (50 cases).** After the v1.0 results showed four suites near
-  the ceiling, we wrote ten harder cases per suite. Difficulty comes from named
-  types chosen in advance: date arithmetic, superseded documents, multi-page
-  faxes, multi-constraint booking, and, for voicemail, accented speech,
-  phone-line audio, background noise at set signal-to-noise ratios,
-  self-corrections and a cut-off phone number. Cases were not selected or dropped by
-  whether models failed them. Coco wrote the hard voicemail cases and Maggie
-  reviewed them. Maggie wrote cases 21 to 25 in the other four suites, reviewed
-  by Coco, and Amelia wrote cases 26 to 30, reviewed by Maggie. Reviewers of
-  cases 21 to 25 answered each case before looking at its key.
-- **Voices and handwriting.** Voicemails were recorded by team members and
-  family members, with their consent. Handwritten forms were filled in by hand
-  and photographed (rotated upright, at most 2,000 px, metadata removed).
-- **Freezing.** The benchmark was tagged before each run. Cases, prompts and the
-  grader were not changed after seeing results; a later fix would go into a new
-  version.
+The three authors (Maggie Huang, Jingxuan (Amelia) Feng, and Coco Liu) chose
+the suites and planned the scenarios for each suite together. This included the
+decision to use recorded voicemails and real forms, such as the mental health
+questionnaires. Claude Opus 5.5 then wrote first drafts of the cases from these
+plans. Maggie edited the odd-numbered cases in every suite, and Amelia edited
+the even-numbered cases. Each editor checked that the case matched the original
+plan and made the cases sound more human and more varied. For instance, callers
+in the first drafts gave their details in the same order with the same sentence
+structure. Therefore, we changed the order and the wording and added filler
+words.
 
-## Grading {#grading}
+Maggie and Amelia then reviewed each other's cases by reading the prompt, the
+scenario, and the answer key. A case was released only after a reviewer other
+than its author marked it final. In addition, Maggie checked the medical
+content of the cases (see the [Discussion](discussion.qmd#limitations)).
 
-Grading is automatic and deterministic. The grader reads the last JSON object in
-a response and compares each field with the answer key after normalization:
+Voicemails were recorded by team members and their family members, with
+consent. Handwritten forms were filled in by hand and photographed. We rotated
+each photograph upright, reduced it to at most 2,000 pixels, and removed its
+metadata.
+
+### Splits
+
+Version 1.0 consists of 100 cases. We set aside two cases per suite as dev
+cases for testing the harness, and the remaining 90 cases form the test split.
+After the v1.0 results showed four suites near the ceiling, we wrote ten harder
+cases per suite, which form the v1.1 hard split. Difficulty came from named
+types that we chose in advance: date arithmetic, superseded documents,
+multi-page faxes, and multi-constraint booking. For voicemail, the types were
+accented speech, phone-line audio, background noise at set signal-to-noise
+ratios, self-corrections, and a cut-off phone number. We did not select or drop
+cases according to whether models failed them.
+
+Coco wrote the hard voicemail cases, and Maggie reviewed them. In the other
+four suites, Maggie wrote cases 21 to 25, which Coco reviewed, and Amelia wrote
+cases 26 to 30, which Maggie reviewed. Reviewers of cases 21 to 25 answered
+each case before looking at its key.
+
+## Models
+
+We evaluated five models developed by four providers, shown in @tbl-models:
+Gemini 4 Argon [@google2026gemini4argon], Gemini 4 Carbon
+[@google2026gemini4carbon], MiMo V2.6 Pro [@xiaomi2026mimo], Muse Spark Open
+[@meta2026musesparkopen], and Inkling [@thinkingmachines2026inkling]. Models
+were prompted in Python through the OpenRouter chat API [@openrouter]. All five
+models accept audio and images. As a result, every model was evaluated on the
+same cases. This set of models includes open- and closed-weight models at a
+range of prices. No evaluated model wrote or checked any case or answer key.
+
+```{r}
+#| label: tbl-models
+#| tbl-cap: >
+#|   **Models evaluated, all through OpenRouter.** Prices are US dollars per
+#|   million input and output tokens on November 24, 2026. Cost is what the
+#|   reported runs (v1.0 test and v1.1 hard, five runs per case) actually cost.
+cost <- scores |>
+  filter(split %in% c("test", "hard")) |>
+  group_by(model) |>
+  summarise(
+    calls = n(),
+    empty = sum(status == "empty_response"),
+    cost = sum(cost_usd, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+model_info |>
+  left_join(cost, by = "model") |>
+  mutate(
+    model = factor(model, levels = model_order),
+    label = model_labels[as.character(model)],
+    price = paste0(
+      "$", trimws(formatC(price_in, format = "fg", digits = 3)), " / $",
+      trimws(formatC(price_out, format = "fg", digits = 3))
+    )
+  ) |>
+  arrange(model) |>
+  transmute(
+    Model = label, Company = company,
+    `OpenRouter ID` = paste0("<code>", openrouter_id, "</code>"),
+    `Price in / out` = price,
+    Calls = fmt_int(calls),
+    `Empty responses` = fmt_int(empty),
+    Cost = fmt_usd(cost)
+  ) |>
+  site_table(align = c("l", "l", "l", "r", "r", "r", "r"))
+```
+
+We chose the models on November 24, 2026. From the models that OpenRouter
+listed, we kept those that accept audio and image input and that can be called
+through hosts that do not store prompts. We then selected models from four
+providers at a range of prices. Model choice and exclusions are explained in
+[`harness/MODELS.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/MODELS.md).
+
+## Evaluation metrics {#grading}
+
+We only considered tasks that could be graded against one answer key. Grading
+is automatic and deterministic. The grader reads the last JSON object in a
+response and compares each field with the answer key after the normalization
+in @tbl-normalization. A case passes only when every field matches. This makes
+the scores easy to interpret, and it matches how a clinic would count errors:
+a message filed under the wrong patient is wrong, even if every other field is
+right.
 
 ```{r}
 #| label: tbl-normalization
@@ -176,52 +250,41 @@ A self-test checks that every answer key grades as correct against itself and
 that changing any single field makes it wrong. The full rules are in
 [`harness/GRADING.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/GRADING.md).
 
-## Models and runs
+Our primary metric is pass@1: the share of a model's five runs that were fully
+correct, averaged over cases [@chen2021codex]. We report 95 percent
+cluster-bootstrap intervals in which cases are resampled by family (10,000
+resamples), so that cases built from the same scenario are not treated as
+independent [@efron1979bootstrap; @miller2024errorbars]. When a model solved
+every case in every run, the bootstrap interval collapses to a single point.
+Therefore, we report the Wilson interval on the number of cases instead
+[@wilson1927].
 
-```{r}
-#| label: tbl-models
-#| tbl-cap: >
-#|   **Models evaluated, all through OpenRouter.** Prices are US dollars per
-#|   million input and output tokens on November 24, 2026. Cost is what the
-#|   reported runs (v1.0 test and v1.1 hard, five runs per case) actually cost.
-cost <- scores |>
-  filter(split %in% c("test", "hard")) |>
-  group_by(model) |>
-  summarise(
-    calls = n(),
-    empty = sum(status == "empty_response"),
-    cost = sum(cost_usd, na.rm = TRUE),
-    .groups = "drop"
-  )
+In addition, we measure run-to-run reliability with pass^5, the share of cases
+solved in all five runs, and pass@5, the share solved in at least one run
+[@yao2024taubench]. We compare each pair of models on the same cases with a
+paired cluster-bootstrap interval. We also fixed three secondary metrics before
+seeing any test results: field accuracy, the rate of unreadable responses, and
+wrong-patient filings. Lastly, we report run cost and response time, because
+both are constraints for a clinic deciding which model to use.
 
-model_info |>
-  left_join(cost, by = "model") |>
-  mutate(
-    model = factor(model, levels = model_order),
-    label = model_labels[as.character(model)],
-    price = paste0(
-      "$", formatC(price_in, format = "fg", digits = 3), " / $",
-      formatC(price_out, format = "fg", digits = 3)
-    )
-  ) |>
-  arrange(model) |>
-  transmute(
-    Model = label, Company = company,
-    `OpenRouter ID` = paste0("<code>", openrouter_id, "</code>"),
-    `Price in / out` = price,
-    Calls = fmt_int(calls),
-    `Empty responses` = fmt_int(empty),
-    Cost = fmt_usd(cost)
-  ) |>
-  site_table(align = c("l", "l", "l", "r", "r", "r", "r"))
-```
+## Evaluation schedule
 
-All five models accept audio and images, so every model sees the same cases.
-Calls go through the plain chat API [@openrouter] with no tools or web search,
-with requests limited to hosts that do not store prompts, the provider's default
-temperature and a limit of 4,000 output tokens. Each case was run five times per
-model, `r fmt_int(sum(scores$split %in% c("test", "hard")))` calls in all.
-Responses that hit the token limit came back empty and are scored as wrong; how
-often that happened is part of the results. Model choice and exclusions are
-explained in
-[`harness/MODELS.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/MODELS.md).
+We tagged the benchmark in Git before each run. The v1.0 test split was run on
+November 25, 2026 (`r fmt_int(n_calls[["test"]])` calls), and the v1.1 hard split was run
+on November 26, 2026 (`r fmt_int(n_calls[["hard"]])` calls). Each case was run five times
+per model. Calls used no tools and no web search, the default temperature of
+each provider, and a limit of 4,000 output tokens. Requests were limited to
+hosts that do not store prompts.
+
+Responses that hit the token limit came back empty and were scored as wrong.
+How often this happened is part of the [Results](results.qmd#secondary-metrics).
+Network and server errors were retried and never scored. We did not change the
+cases, the prompts, or the grader after seeing results. A later fix would be
+released as a new version.
+
+Three analyses were added after the model results: simple baselines and a
+dose-insensitive rescoring of medication answers (both specified on November
+27, 2026), and a human baseline (specified on December 2, 2026). We wrote down
+the rules of each analysis in
+[`harness/POSTHOC.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/POSTHOC.md)
+before running it, and we label each one in the Results.

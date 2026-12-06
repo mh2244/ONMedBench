@@ -5,23 +5,23 @@ project:
   pre-render: Rscript R/write_packages_bib.R
 
 website:
-  title: "OFMATBench"
-  site-url: "https://github.com/mh2244/OFMATBench"
+  title: "ONMedBench"
+  site-url: "https://mh2244.github.io/OFMATBench/"
   repo-url: "https://github.com/mh2244/OFMATBench"
   page-navigation: true
   navbar:
     background: light
     left:
-      - text: "Overview"
+      - text: "Introduction"
         href: index.qmd
-      - text: "Benchmark"
+      - text: "Background"
+        href: related.qmd
+      - text: "Data and methods"
         href: benchmark.qmd
       - text: "Results"
         href: results.qmd
       - text: "Discussion"
         href: discussion.qmd
-      - text: "Related work"
-        href: related.qmd
       - text: "Bench card"
         href: benchcard.qmd
       - text: "References"

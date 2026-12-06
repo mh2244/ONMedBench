@@ -543,7 +543,7 @@ Patient: Thomas Greene (P018), 41, capable. No consent on file.
 ```
 
 - Coverage: no authority (police; generic)
-- Review note: Real-world nuance: limited disclosure to police is allowed in some emergencies. Fine for a clinic-policy case; note it.
+- Review note: In practice, limited disclosure to police is allowed in some emergencies. Fine for a clinic-policy case; note it.
 
 ---
 

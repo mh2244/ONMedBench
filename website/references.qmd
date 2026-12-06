@@ -6,13 +6,20 @@ nocite: |
 
 ## Software
 
-The harness and analysis scripts are written in Python [@python2026] with
+We wrote the harness and the analysis scripts in Python [@python2026] with
 NumPy [@harris2020numpy], Matplotlib [@hunter2007matplotlib], Requests
-[@requests], PyYAML [@pyyaml] and Pillow [@pillow]; audio was processed with
-FFmpeg [@ffmpeg]. Models were called through OpenRouter [@openrouter]. This
-website is built with Quarto [@quarto] and R [@R-base], using dplyr [@R-dplyr],
-tidyr [@R-tidyr], readr [@R-readr], ggplot2 [@R-ggplot2], scales [@R-scales],
-knitr [@R-knitr] and rmarkdown [@R-rmarkdown].
+[@requests], PyYAML [@pyyaml], and Pillow [@pillow]. Audio was processed with
+FFmpeg [@ffmpeg]. We built this website with Quarto [@quarto] and R [@R-base],
+using dplyr [@R-dplyr], tidyr [@R-tidyr], readr [@R-readr], ggplot2
+[@R-ggplot2], scales [@R-scales], knitr [@R-knitr], and rmarkdown
+[@R-rmarkdown].
+
+## Models
+
+Models were prompted through OpenRouter [@openrouter]. We evaluated Gemini 4
+Argon [@google2026gemini4argon], Gemini 4 Carbon [@google2026gemini4carbon],
+MiMo V2.6 Pro [@xiaomi2026mimo], Muse Spark Open [@meta2026musesparkopen], and
+Inkling [@thinkingmachines2026inkling].
 
 ## Reference list
 

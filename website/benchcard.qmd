@@ -1,6 +1,6 @@
 ---
 title: "Bench card"
-subtitle: "What OFMATBench measures, how it was built, and where it falls short."
+subtitle: "What ONMedBench measures, how it was built, and where it falls short."
 ---
 
 ```{r}
@@ -8,18 +8,16 @@ subtitle: "What OFMATBench measures, how it was built, and where it falls short.
 source("R/helpers.R")
 ```
 
-<!-- TODO(team): rewrite the entries in your own words and fill in every
-TODO. The card follows the BetterBench checklist (Reuel et al., 2024). -->
-
-This card summarizes the benchmark for someone deciding whether to use it or
-trust its results. It follows the BetterBench assessment framework
-[@reuel2024betterbench]; the checklist at the end records which criteria the
-benchmark meets.
+This card summarizes ONMedBench for a reader who is deciding whether to use the
+benchmark or trust its results. It follows the BetterBench assessment
+framework [@reuel2024betterbench]. The checklist at the end of this page
+records which criteria the benchmark meets.
 
 ::: {.form-sheet}
 ::: {.form-head}
-[OFMATBench bench card]{.form-title}
-[Versions 1.0 (test split) and 1.1 (hard split), November 2026]{.form-id}
+[ONMedBench bench card]{.form-title}
+[Versions 1.0 (test split) and 1.1 (hard split), November 2026. Formerly
+OFMATBench.]{.form-id}
 :::
 
 ::: {.form-section}
@@ -30,9 +28,9 @@ What is measured
 [Capability under test]{.field-label}
 
 ::: {.field-entry}
-Whether a model can do routine administrative work at an Ontario family clinic's
-front desk by applying rules that are written into the prompt to audio, image and
-text inputs, and returning a structured answer.
+We test whether a model can do routine administrative work at the front desk
+of an Ontario family clinic. The model must apply rules that are written into
+the prompt to audio, image, and text input, and return a structured answer.
 :::
 :::
 ::: {.form-field}
@@ -40,8 +38,8 @@ text inputs, and returning a structured answer.
 
 ::: {.field-entry}
 Each suite copies one front-desk job: taking a voicemail, filing incoming
-documents, releasing records, filling in a lab requisition and booking an
-appointment. Inputs use real Ontario forms, and errors are scored the way a
+documents, releasing records, filling in a lab requisition, and booking an
+appointment. The inputs use real Ontario forms. Errors are scored the way a
 clinic would count them: one wrong field makes the task wrong.
 :::
 :::
@@ -49,9 +47,9 @@ clinic would count them: one wrong field makes the task wrong.
 [Who would find it useful]{.field-label}
 
 ::: {.field-entry}
-- Clinics weighing AI tools for front-desk work
+- Clinics that are weighing AI tools for front-desk work
 - Developers of clinic and EMR software
-- Researchers studying rule application on multimodal input
+- Researchers who study rule application on multimodal input
 :::
 :::
 ::: {.form-field}
@@ -73,36 +71,40 @@ Items and answers
 [How the items were made]{.field-label}
 
 ::: {.field-entry}
-Team members wrote every case from a fictional patient roster and real Ontario
-templates. Each case had an author and a different reviewer before release. The
-hard split was built after v1.0 by difficulty type chosen in advance, not by
-keeping cases that models failed. Voices are team and family members, recorded
-with consent.
+We wrote every case from a fictional patient roster and real Ontario
+templates. Claude Opus 5.5 wrote first drafts, which we edited. Each case had
+an author and a different reviewer before release. We built the hard split
+after v1.0 from difficulty types that we chose in advance, not by keeping
+cases that models failed. A team member with pharmacy and hospital volunteer
+experience checked the medical content. The voices are those of team and
+family members, recorded with consent.
 :::
 :::
 ::: {.form-field}
 [Answer keys and grading]{.field-label}
 
 ::: {.field-entry}
-One answer key per case. Automatic, deterministic grading after field
-normalization; a self-test confirms each key grades as correct and any changed
-field as wrong. Scheduling keys are computed by a solver.
+Each case has one answer key. Grading is automatic and deterministic, after
+field normalization. A self-test confirms that each key grades as correct and
+that any changed field grades as wrong. Scheduling keys are computed by a
+solver.
 :::
 :::
 ::: {.form-field}
 [Size]{.field-label}
 
 ::: {.field-entry}
-5 suites; 90 v1.0 test cases, 50 v1.1 hard cases, 10 dev cases.
+The benchmark has 5 suites, with 90 v1.0 test cases, 50 v1.1 hard cases, and
+10 dev cases.
 :::
 :::
 ::: {.form-field}
 [Sensitive content]{.field-label}
 
 ::: {.field-entry}
-All patients and clinics are fictional. Cases mention medications, mental-health
-questionnaires and requests for health records. Voice recordings are of real
-people who consented to their use.
+All patients and clinics are fictional. The cases mention medications,
+mental-health questionnaires, and requests for health records. The voice
+recordings are of real people who consented to their use.
 :::
 :::
 :::
@@ -115,17 +117,18 @@ Evaluation
 [Models and settings]{.field-label}
 
 ::: {.field-entry}
-Five models from four companies through one API, no tools or web search,
-provider default temperature, 4,000 output tokens, five runs per case.
+We evaluated five models from four providers through one API. Calls used no
+tools and no web search, the default temperature of each provider, and a limit
+of 4,000 output tokens. Each case was run five times.
 :::
 :::
 ::: {.form-field}
 [Uncertainty reported]{.field-label}
 
 ::: {.field-entry}
-Cluster-bootstrap intervals over case families, Wilson intervals for perfect
-scores, pass^5 and pass@5 [@yao2024taubench], per-case run distributions and
-paired model differences.
+We report cluster-bootstrap intervals over case families, Wilson intervals for
+perfect scores, pass^5 and pass@5 [@yao2024taubench], per-case run
+distributions, and paired differences between models.
 :::
 :::
 :::
@@ -138,7 +141,8 @@ Leakage and use
 [Possible leakage]{.field-label}
 
 ::: {.field-entry}
-- Cases enter training data if the repository or website is published.
+- The cases can enter training data now that the repository and this website
+  are public.
 - Prompts sent to providers could be stored or used for training.
 - Answer keys could be checked with a model under evaluation.
 :::
@@ -147,29 +151,32 @@ Leakage and use
 [What we did about it]{.field-label}
 
 ::: {.field-entry}
-- Repository private while the benchmark is in use; a canary string is in the
-  released suites.
-- Requests go only to hosts that do not store prompts; free endpoints excluded.
+- The repository was private while the benchmark was built and run. We made it
+  public on November 30, 2026, after all runs.
+- A canary string is in the released suites, so the files can be filtered out
+  of training data.
+- Requests went only to hosts that do not store prompts. We excluded free
+  endpoints.
 - No evaluated model wrote or checked any answer key.
-- All cases are new, so none can appear in earlier training data.
+- All cases are new, so none could appear in earlier training data.
 :::
 :::
 ::: {.form-field}
 [Rules for users]{.field-label}
 
 ::: {.field-entry}
-Do not train on the cases. Report the version and split, run each case five
-times, and report intervals. Do not change cases or prompts; report a fix as a
-new version.
+Do not train on the cases. Report the version and the split, run each case
+five times, and report intervals. Do not change the cases or the prompts. A
+fix should be reported as a new version.
 :::
 :::
 ::: {.form-field}
 [License and contact]{.field-label}
 
 ::: {.field-entry}
-Code under the MIT License. Contact: Maggie Huang
-([maggieh.huang@mail.utoronto.ca](mailto:maggieh.huang@mail.utoronto.ca)).
-Issues on the GitHub repository.
+The code is released under the MIT License. The contact person is Maggie
+Huang ([maggieh.huang@mail.utoronto.ca](mailto:maggieh.huang@mail.utoronto.ca)).
+Issues can be opened on the GitHub repository.
 :::
 :::
 :::
@@ -179,29 +186,55 @@ Similar benchmarks
 :::
 ::: {.form-grid}
 ::: {.form-field .wide}
-[How OFMATBench differs]{.field-label}
+[How ONMedBench differs]{.field-label}
 
 ::: {.field-entry}
-<!-- TODO(team): expand and add others you find. -->
-- **MedQA** [@jin2021medqa] tests medical knowledge with exam questions;
-  OFMATBench gives the rules and tests whether a model applies them.
-- **HealthBench** [@arora2025healthbench] grades open-ended health conversations
-  with physician-written rubrics; OFMATBench uses fixed answer keys and
+- **MedQA** [@jin2021medqa] tests medical knowledge with exam questions. By
+  contrast, ONMedBench gives the rules and tests whether a model applies them.
+- **HealthBench** [@arora2025healthbench] grades open-ended health
+  conversations against rubrics written by physicians. ONMedBench uses fixed
+  answer keys and administrative tasks.
+- **MedHELM** [@bedi2025medhelm] covers many types of medical tasks, including
+  administration, mostly on text. ONMedBench focuses on front-desk work with
+  audio and image input.
+- **MedAgentBench** [@jiang2025medagentbench] tests agents that act in a
+  simulated health record system. ONMedBench uses single calls with no tools.
+- **HealthAdminBench** [@bedi2026healthadminbench] tests agents on insurer
+  paperwork from the United States through simulated websites. ONMedBench
+  covers an Ontario front desk with audio and handwritten input, one call per
+  case.
+- **PhysicianBench** [@liu2026physicianbench] tests physician tasks that were
+  reviewed by physicians in a health record system. ONMedBench tests
   administrative tasks.
-- **MedHELM** [@bedi2025medhelm] covers many medical task types, including
-  administration, mostly on text; OFMATBench focuses on front-desk work with
-  audio and image inputs.
-- **MedAgentBench** [@jiang2025medagentbench] tests agents acting in a simulated
-  health record system; OFMATBench uses single calls with no tools.
-- **HealthAdminBench** [@bedi2026healthadminbench] tests agents on United
-  States insurer paperwork through simulated websites; OFMATBench covers an
-  Ontario front desk with audio and handwritten inputs, one call per case.
-- **PhysicianBench** [@liu2026physicianbench] tests physician tasks reviewed by
-  physicians in a health record system; OFMATBench tests administrative tasks.
-- **DocVQA** [@mathew2021docvqa] asks questions about document images;
-  OFMATBench asks the model to act on them.
-- **GardenBench** [@cumminsmburu2026gardenbench] runs short daily tests of general model
-  ability; OFMATBench adds repeated runs and intervals.
+- **DocVQA** [@mathew2021docvqa] asks questions about document images.
+  ONMedBench asks the model to act on them.
+- **GardenBench** [@cumminsmburu2026gardenbench] runs short daily tests of
+  general model ability. ONMedBench adds repeated runs and intervals.
+:::
+:::
+:::
+
+::: {.form-section}
+Assumptions
+:::
+::: {.form-grid}
+::: {.form-field .wide}
+[Normative assumptions]{.field-label}
+
+::: {.field-entry}
+These are choices about what counts as a good answer. A reader who disagrees
+with one of them should read the scores accordingly.
+
+- One wrong field makes the whole case wrong. We give no partial credit,
+  because a document filed under the wrong patient is not partly right.
+- Each case has one correct answer. We left out situations where careful
+  people could reasonably disagree.
+- The rule written in the prompt decides the answer. A model that departs from
+  the rule is marked wrong, even if its reasoning sounds sensible.
+- Declining is sometimes the correct answer. When no slot fits or the
+  information is missing, the model should say so and not force an answer.
+- Being right every time matters more than being right on average. Therefore,
+  we report pass^5 alongside pass@1.
 :::
 :::
 :::
@@ -214,24 +247,33 @@ Limitations
 [Known limitations]{.field-label}
 
 ::: {.field-entry}
-- Fictional, simulated data written by the team. The medical content was
-  checked by a team member who worked as a pharmacy assistant in a pharmacy
-  that shared space with a family practice, and who volunteered in the
-  emergency department at SickKids. No physician, nurse or clinic
-  administrator reviewed the cases.
-- A few speakers and a few people's handwriting.
-- 18 test and 10 hard cases per suite, so per-suite intervals are wide.
+- The data are fictional and simulated, and were written by the team. The
+  medical content was checked by a team member who worked as a pharmacy
+  assistant in a pharmacy that shared space with a family practice, and who
+  volunteered in the emergency department at SickKids. No physician, nurse, or
+  clinic administrator reviewed the cases.
+- The human baseline is two volunteers, one per suite, each a friend of a team
+  member, on 13 or 14 cases per suite. Neither was involved in creating the
+  benchmark. We had no funding to pay participants, so we could
+  not recruit more people.
+- The recordings and handwriting come from a few speakers and a few writers.
+- Each suite has 18 test cases and 10 hard cases. As a result, the intervals
+  for each suite are wide.
 - Lab requisition is still near the ceiling on the hard split.
-- One prompt per suite; we did not test reworded prompts.
+- We used one prompt per suite and did not test reworded prompts.
 - The prompt does not say whether doses belong in the medication field, and
-  answers that include a spoken dose or dosage form are scored as wrong. A
-  dose-insensitive rescoring is reported as an added analysis, but it cannot
+  answers that include a spoken dose or dosage form are scored as wrong. We
+  report a dose-insensitive rescoring as an added analysis. However, it cannot
   check whether a stated dose is right. A future version should fix the prompt
   or add doses to the keys.
-- The grader accepts extra policy clauses, so listing every clause always
-  passes that field of a records-release answer.
-- The 4,000-token limit causes some empty responses.
-- Ontario only, English only.
+- The answer keys follow two conventions that the prompts do not state: a
+  caller who phones about themselves is also the patient, and the payer is
+  OHIP unless the chart says otherwise (see
+  [Results](results.qmd#human-baseline)).
+- The grader accepts extra policy clauses. Therefore, listing every clause
+  always passes that field of a records-release answer.
+- The limit of 4,000 output tokens causes some empty responses.
+- The benchmark covers Ontario only and English only.
 :::
 :::
 :::
@@ -242,44 +284,44 @@ Limitations
 ```{r}
 #| label: tbl-betterbench
 #| tbl-cap: >
-#|   **Status against the BetterBench criteria.** Met means the criterion is
-#|   satisfied and documented; partly means some of it is; not met means it is
-#|   missing. Items about formal publication (peer review, DOI,
-#|   standardized metadata) are left out because the benchmark is not yet
+#|   **Status against the BetterBench criteria.** Met means that the criterion
+#|   is satisfied and documented, partly means that some of it is, and not met
+#|   means that it is missing. Items about formal publication (peer review,
+#|   DOI, standardized metadata) are left out because the benchmark is not yet
 #|   published.
 status <- function(x) {
   cls <- c(Met = "met", Partly = "partial", `Not met` = "notmet")[x]
   paste0('<span class="status ', cls, '">', x, "</span>")
 }
 
-# TODO(team): update statuses as items are completed.
 tibble::tribble(
   ~Stage, ~Criterion, ~Status, ~Where,
-  "Design", "Tested capability defined", "Met", "Overview, this card",
-  "Design", "Capability linked to tasks", "Met", "Benchmark",
+  "Design", "Tested capability defined", "Met", "Introduction, this card",
+  "Design", "Capability linked to tasks", "Met", "Data and methods",
   "Design", "Real-world relevance", "Met", "This card",
-  "Design", "Use cases and users", "Met", "Overview, this card",
-  "Design", "Domain experts involved", "Partly", "Limitations",
-  "Design", "Domain literature used", "Met", "Related work",
-  "Design", "How to read scores", "Met", "Overview",
-  "Design", "Metric choice explained", "Met", "Benchmark",
+  "Design", "Use cases and users", "Met", "Introduction, this card",
+  "Design", "Domain experts involved", "Partly", "Discussion, limitations",
+  "Design", "Domain literature used", "Met", "Background",
+  "Design", "How to read scores", "Met", "Introduction",
+  "Design", "Metric choice explained", "Met", "Data and methods",
   "Design", "Floors and ceilings", "Met", "Results (baselines)",
-  "Design", "Human performance", "Not met", "",
+  "Design", "Human performance", "Met", "Results (one volunteer per suite)",
   "Design", "Random performance", "Met", "Results (baselines)",
   "Design", "Input sensitivity", "Partly", "Results (hard voicemail)",
-  "Design", "Validated automatic grading", "Met", "Benchmark",
-  "Design", "Differences from related benchmarks", "Met", "This card",
+  "Design", "Validated automatic grading", "Met", "Data and methods",
+  "Design", "Differences from related benchmarks", "Met",
+  "Background, this card",
   "Implementation", "Evaluation code available", "Met", "Public repository",
   "Implementation", "Script to replicate results", "Met", "Repository README",
   "Implementation", "Evaluation data available", "Met", "Public repository",
-  "Implementation", "API models supported", "Met", "Benchmark",
+  "Implementation", "API models supported", "Met", "Data and methods",
   "Implementation", "Canary string", "Met", "Released suites",
   "Implementation", "Sensitive content stated", "Met", "This card",
   "Implementation", "Rules for users", "Met", "This card",
   "Implementation", "Statistical significance", "Met", "Results",
   "Documentation", "Requirements file", "Met", "Repository",
-  "Documentation", "Construction process", "Met", "Benchmark",
-  "Documentation", "Normative assumptions", "Partly", "This card",
+  "Documentation", "Construction process", "Met", "Data and methods",
+  "Documentation", "Normative assumptions", "Met", "This card",
   "Documentation", "Limitations", "Met", "This card",
   "Documentation", "License", "Met", "Repository",
   "Maintenance", "Feedback channel", "Met", "GitHub issues",

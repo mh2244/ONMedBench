@@ -21,7 +21,7 @@ Definitions (pre-registered in harness/GRADING.md, "Secondary metrics"):
 - Wrong-patient filing (documents): the response gives a non-null patient_id that differs from the answer key,
   i.e. the document would be filed to the wrong patient (including when the key says no patient matches).
   An unparseable response or a null patient_id is not a wrong-patient filing (nothing was filed).
-  (Pre-registered as "critical errors"; renamed Nov 27, 2026 with the definition unchanged.)
+  (Pre-registered under a different name; renamed Nov 27, 2026 with the definition unchanged.)
 - Unparseable rate: share of responses with no parseable JSON object.
 Infrastructure errors (status other than ok / empty_response) are excluded, as in grade.py.
 

@@ -29,7 +29,7 @@ From that list we picked models from **four companies** at a **range of prices**
 - **OpenAI GPT Audio / GPT Audio Mini:** they take audio but not images, so they would skip two suites.
 - **Qwen3.8 Omni Flash:** it accepts audio and images but does not offer zero data retention.
 
-GardenBench (the course example) tested 16 models from 7 companies, calling each company directly. We use OpenRouter
+GardenBench tested 16 models from 7 companies, calling each company directly. We use OpenRouter
 for all five models; the harness records which host served each call.
 
 ## Data rules for everyone running the benchmark

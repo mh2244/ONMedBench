@@ -4,14 +4,15 @@ human_scores.py - score the human baseline with the same rules as the models.
     python harness/human_scores.py
 
 Reads the answer files that participants download from the forms built by human_packet.py, saved as
-results/human_baseline/responses/OFMATBench_human_*.json, and grades each answer with the rules in grade.py:
+results/human_baseline/responses/ONMedBench_human_*.json, and grades each answer with the rules in grade.py:
 a case is correct only if every field matches. Voicemail answers are also graded with the dose-insensitive
 medication rule (rule B in harness/POSTHOC.md), as for the models. The human baseline was collected after the
 model results. Other files in results/human_baseline/ (the separately collected records-release and lab
 requisition answers and their README) are not read or changed.
 
 Writes to results/human_baseline/:
-    per_case.csv      per participant x case: correct, wrong fields, seconds on screen, audio plays
+    per_case.csv      per participant x case: correct, wrong fields (and which of them were left blank),
+                      seconds on screen, audio plays
     summary.csv       per participant x suite x split: cases, correct, score, 95% Wilson interval, median seconds
     comparison.csv    per suite x split x rule: mean human score and each model's pass@1 on the same cases
     human_baseline.md the same as tables
@@ -64,7 +65,7 @@ def model_scores():
 
 
 def main():
-    files = sorted(glob.glob(os.path.join(RESPONSES, "OFMATBench_human_*.json")))
+    files = sorted(glob.glob(os.path.join(RESPONSES, "ONMedBench_human_*.json")))
     if not files:
         print(f"no answer files in {os.path.relpath(RESPONSES, ROOT)}; nothing written")
         return
@@ -92,6 +93,7 @@ def main():
                     "correct": int(ok),
                     "correct_dose_insensitive": int(ok_loose),
                     "wrong_fields": ";".join(wrong),
+                    "blank_fields": ";".join(f for f in wrong if entry["answer"].get(f) in (None, "", [])),
                     "seconds": entry.get("seconds", ""),
                     "plays": entry.get("plays", "") if suite == "voicemail" else "",
                 }

@@ -1,6 +1,7 @@
 ---
-title: "OFMATBench"
-subtitle: "Can AI models handle the front-desk work of an Ontario family clinic?"
+title: "ONMedBench"
+subtitle: "A benchmark of front-desk and administrative tasks in Ontario family medicine"
+title-block-banner: assets/front-desk.svg
 ---
 
 ```{r}
@@ -14,41 +15,60 @@ both <- bind_rows(test, hard)
 overall <- both |> filter(suite == "ALL")
 range_test <- fmt_range(overall$pass1[overall$split == "test"])
 range_hard <- fmt_range(overall$pass1[overall$split == "hard"])
-vm_test <- test |> filter(suite == "voicemail")
 # Case counts are repeated for every model, so take them from one model.
 n_cases <- both |>
   filter(suite == "ALL", model == model_order[1]) |>
   pull(cases) |>
   sum()
+
+# Model pairs whose paired interval for the overall difference excludes zero.
+paired <- bind_rows(read_paired("test"), read_paired("hard")) |>
+  filter(suite == "ALL")
+pairs_apart <- function(split) {
+  sum(paired$ci_excludes_zero[paired$split == split] == 1)
+}
+n_pairs <- sum(paired$split == "test")
 ```
 
-<!-- TODO(team): rewrite the prose on this page in your own words. The numbers
-are computed from results/ and update when the results change. -->
+We introduce ONMedBench, a benchmark with five test suites that evaluate
+whether large language models (LLMs) can do the front-desk work of a family
+medicine clinic in Ontario. Each of the `r n_cases` cases gives a model the
+audio, images, or text that reach a clinic's front desk, together with the rule
+that applies, and is graded against one answer key. We evaluated five models
+from four providers and ran every case five times, which allows us to report
+both accuracy and run-to-run variation. On the original test split, overall
+accuracy ranged from `r range_test`, and four of the five suites were near the
+ceiling. Voicemail was the exception. Our main contribution is a benchmark of
+healthcare administration that is specific to Ontario, includes audio and
+handwritten input, and reports the uncertainty of every score.
 
-Current healthcare AI benchmarks mainly focus on diagnosing patient conditions
-and answering medical questions [@jin2021medqa; @arora2025healthbench;
-@liu2026physicianbench]. While these are important, administrative tasks form a
-substantial portion of a clinic's workload [@ocfp2023adminburden]. These include
-fielding calls from patients, creating medical documents, filing paperwork, and
-answering questions that are healthcare-adjacent (such as insurance, clinic
-policies, and authorizations to access health records under PHIPA
-[@phipa2004]) rather than wholly medical. While one benchmark,
-HealthAdminBench [@bedi2026healthadminbench], specifically addresses this
-work, we found no benchmark adapted to the Canadian healthcare system. This is
+## Introduction
+
+Healthcare benchmarks for LLMs mainly test clinical knowledge and clinical
+decisions. For example, MedQA poses questions from medical licensing exams
+[@jin2021medqa], HealthBench scores health conversations against rubrics
+written by physicians [@arora2025healthbench], and PhysicianBench asks models
+to complete physician workflows in a health record system
+[@liu2026physicianbench]. However, a large share of the work in a family clinic
+is administrative. Family doctors in Ontario report spending about 19 hours a
+week on administrative tasks [@ocfp2023adminburden]. These tasks include
+fielding calls from patients, filing incoming documents, completing forms, and
+answering requests that are healthcare-adjacent rather than medical, such as
+requests to access health records under the Personal Health Information
+Protection Act (PHIPA) [@phipa2004].
+
+We identify two shortcomings in existing benchmarks. First, few benchmarks test
+administrative work. One benchmark, HealthAdminBench
+[@bedi2026healthadminbench], specifically addresses it. Second, the benchmarks
+that test work inside a health system are based in the United States, and we
+found no benchmark adapted to the Canadian healthcare system. This is
 especially pertinent in Ontario, where a shortage of family doctors has left
 more than two million people without ongoing primary care [@ocfp2024toronto].
-As such, our benchmark focuses on administrative tasks adapted to the Ontario
-healthcare system: we test whether AI models can handle the typical tasks an
-Ontario family medicine clinic faces on a day-to-day basis.
+Therefore, we emphasize the need for a benchmark of the administrative tasks
+that an Ontario family medicine clinic faces on a day-to-day basis.
 
-OFMATBench gives a model the documents and messages that reach a family clinic's
-front desk and checks whether it does the job correctly: it listens to a patient
-voicemail, files a faxed lab report under the right patient, decides whether a
-records request can be released, fills in a lab requisition, and books an
-appointment. Every patient, clinic and form entry is fictional. Each rule the
-model needs, such as the clinic's records policy or the requisition's
-insured-test criteria, is written into the prompt, so the benchmark measures
-whether a model can **apply** a rule rather than whether it remembers one.
+We introduce ONMedBench, a benchmark of `r n_cases` cases organized into five
+suites. Each suite copies one front-desk job:
 
 ::: {.task-list}
 ::: {.task-name}
@@ -92,21 +112,37 @@ Book the earliest slot that meets every constraint, or say that none exists.
 :::
 :::
 
-We ran five models from four companies on `r n_cases` cases, five times each.
-A case counts as correct only when every field of the answer is right.
+Every patient, clinic, and form entry is fictional. Each rule that a task
+depends on, such as the clinic's records policy or the insured-test criteria of
+the requisition, is written into the prompt. As a result, the benchmark
+measures whether a model can **apply** a rule, not whether it remembers one.
 
-## What we found
+We expand on existing benchmarks in three ways. First, our cases use Ontario
+forms and Ontario rules, including the Ontario Laboratory Requisition and a
+simplified version of PHIPA. Second, three of the five suites use audio or
+image input, including recorded voicemails and photographs of handwritten
+forms. Third, we ran every case five times per model and report an interval for
+every score, so that differences between models can be compared with the
+uncertainty of the benchmark.
+
+## Main findings
+
+We evaluated five models from four providers on `r n_cases` cases, five times
+each. A case counted as correct only when every field of the answer was right.
+The scores of each model on each suite are presented in @fig-overview.
 
 ```{r}
 #| label: fig-overview
-#| fig-height: 3.6
+#| fig-width: 9
+#| fig-height: 3.9
 #| fig-cap: >
 #|   **Voicemail is the only suite that separates the models; the other four
 #|   sit near the ceiling on the original test split.** Each dot is a model's
 #|   pass@1 (the share of runs answered fully correctly, averaged over cases)
 #|   on one suite. Grey dots are the 90 v1.0 test cases; blue dots are the 50
 #|   v1.1 hard cases. Lines are 95% cluster-bootstrap intervals over case
-#|   families, or Wilson intervals where every case was solved.
+#|   families, or Wilson intervals where every case was solved. They show the
+#|   uncertainty from the choice of cases, not the variation between runs.
 both |>
   filter(suite != "ALL") |>
   mutate(
@@ -125,42 +161,66 @@ both |>
   scale_colour_manual(values = split_colours) +
   pct_axis +
   labs(x = "pass@1 (%)", y = NULL) +
-  theme_ofm()
+  theme_ofm() +
+  theme_tiles()
 ```
 
-<!-- TODO(team): these four findings are the headline; keep them short. -->
+First, voicemail was the only suite that clearly separated the models on the
+v1.0 test split. On its 90 cases, overall pass@1 ranged from `r range_test`,
+and most of this spread came from voicemail
+(`r suite_range(test, "voicemail", "test")`).
+Second, the hard split lowered scores and widened the spread
+(`r range_hard`). Background noise and a cut-off phone number caused more
+voicemail errors than accented speech did. Third, most pairs of models did
+not differ significantly. We compared all `r n_pairs` pairs of models, and the
+interval for the difference in overall score excluded zero for only
+`r pairs_apart("test")` pairs on the test split and `r pairs_apart("hard")`
+pairs on the hard split. Therefore, we do not rank the models (see
+[Results](results.qmd#paired-differences)).
 
-- On the 90 v1.0 test cases, overall pass@1 ranges from `r range_test`.
-  Most of the spread comes from voicemail
-  (`r fmt_pct(min(vm_test$pass1), 0)` to `r fmt_pct(max(vm_test$pass1), 0)`%).
-- The hard split lowers scores and widens the spread (`r range_hard`). Background
-  noise and a cut-off phone number cause more voicemail errors than accented
-  speech does.
-- Only a few differences between models are larger than the uncertainty. We do
-  not rank the models; see [Results](results.qmd#paired-differences).
-- The two Gemini models give almost the same answer on every run. The other
-  three change their answers from run to run, so a single run can over- or
-  under-state them.
+In addition, two volunteers answered a sample of the cases. One volunteer
+answered the voicemail, documents, and scheduling suites, and the other
+answered the records release and lab requisition suites. Neither volunteer was
+involved in creating the benchmark or had seen the cases before. The
+volunteers matched the models on documents and scheduling. However, they scored
+far lower on voicemail and lab requisition, mostly because of answer
+conventions that our prompts do not state (see
+[Results](results.qmd#human-baseline)). Lastly, the two Gemini models gave
+almost the same answer on every run, whereas the other three models changed
+their answers from run to run. As a result, a single run can over- or
+under-state the accuracy of those three models.
 
 ## How to read the scores
 
 A score is the share of runs in which a model filled in **every** field of the
-answer correctly, after the normalization in the
-[grading rules](benchmark.qmd#grading). A score of 90% does not mean nine in ten
-fields are right; field-level accuracy is reported separately on the
-[Results](results.qmd#secondary-metrics) page.
+answer correctly, after the normalization described in
+[Data and methods](benchmark.qmd#grading). A score of 90 percent does not mean
+that nine in ten fields were right. Field-level accuracy is reported separately
+in the [Results](results.qmd#secondary-metrics).
 
-The scores describe these 150 fictional cases under one prompt per suite. They
-are not evidence that a model is safe to deploy at a real clinic, and a model
-that does well here can still fail on a clinic's own forms, voices and
+The scores describe these `r n_cases` fictional cases under one prompt per
+suite. They are not evidence that a model is safe to deploy at a real clinic. A
+model that does well here can still fail on a clinic's own forms, voices, and
 handwriting. The [bench card](benchcard.qmd) lists what the benchmark does and
 does not cover.
 
-## Who this is for
+## Intended users
 
-- Clinics and family health teams deciding whether an AI tool can take on part of
-  the front-desk workload, and which tasks to check by hand.
-- Developers of clinic software who need a quick check of audio, image and
-  rule-following ability on realistic inputs.
-- Researchers studying how models apply written rules to messy, multimodal
-  input.
+ONMedBench was designed with three groups in mind. First, clinics and family
+health teams can use it when deciding whether an AI tool can take on part of
+the front-desk workload, and which tasks to check by hand. Second, developers
+of clinic software can use it as a quick check of audio, image, and
+rule-following ability on realistic inputs. Third, researchers can use it to
+study how models apply written rules to messy, multimodal input.
+
+## Structure of this website
+
+The remainder of this website is structured as follows.
+[Background](related.qmd) addresses the objectives of ONMedBench, informed by
+existing benchmarks and literature. [Data and methods](benchmark.qmd) details
+the construction of the suites, the models that were evaluated, and the
+evaluation metrics. [Results](results.qmd) covers model performance, simple
+and human baselines, run-to-run reliability, and run cost.
+[Discussion](discussion.qmd) covers implications, limitations, and future
+directions. The [bench card](benchcard.qmd) summarizes the benchmark against
+the BetterBench criteria [@reuel2024betterbench].

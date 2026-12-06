@@ -19,7 +19,7 @@ requisition were collected separately; those answers and their scoring notes are
 2. **Give each participant a code** (`H1`, `H2`, ...) and send them the HTML file for one or more suites.
    Send only the file: the repository is public and contains the answer keys.
 3. The participant opens the file in a browser on a computer, enters the code, answers every task and clicks
-   **Download my answers**. They send back `OFMATBench_human_<suite>_<code>.json`.
+   **Download my answers**. They send back `ONMedBench_human_<suite>_<code>.json`.
 4. **Save the returned files** in `results/human_baseline/responses/` and score them:
 
    ```bash

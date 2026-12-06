@@ -30,7 +30,7 @@ reported separately.
 [ONMedBench]{.lvl-name} [frozen at git tags `v1.0` and `v1.1`]{.lvl-note}
 
 ::: {.level}
-[Split]{.lvl-name} [`r n_split("test")` v1.0 test cases and `r n_split("hard")` v1.1 hard cases, reported separately; 10 dev cases used only to debug the harness]{.lvl-note}
+[Split]{.lvl-name} [`r n_split("test")` v1.0 test cases and `r n_split("hard")` v1.1 hard cases, reported separately; 10 development cases used only to pilot the evaluation pipeline]{.lvl-note}
 
 ::: {.level}
 [Suite]{.lvl-name} [five front-desk tasks, each with its own prompt and answer format]{.lvl-note}
@@ -55,8 +55,9 @@ overview of each suite, with its input and its answer fields, is available in
 three place different demands on a model. Voicemail cases provide only a
 recording, with no transcript. Documents and records-release cases provide
 scanned pages or photographs. Lab requisition and scheduling cases provide
-text. In all suites, the correct answer can be found in the input and the
-prompt, meaning that web searching is not required.
+text. The tasks are designed to be answered from the case inputs and prompts
+without web search. The [human baseline](results.qmd#human-baseline) revealed
+two answer-key conventions that the prompts do not state.
 
 ```{r}
 #| label: tbl-suites
@@ -141,8 +142,8 @@ content of the cases (see the [Discussion](discussion.qmd#limitations)).
 
 Voicemails were recorded by team members and their family members, with
 consent. Handwritten forms were filled in by hand and photographed. We rotated
-each photograph upright, reduced it to at most 2,000 pixels, and removed its
-metadata.
+each photograph upright, resized it to at most 2,000 pixels on the longest
+side, and removed its metadata.
 
 ### Splits
 
@@ -163,7 +164,7 @@ each case before looking at its key.
 
 ## Models
 
-We evaluated five models developed by four providers, shown in @tbl-models:
+We evaluated five models from four developers, shown in @tbl-models:
 Gemini 4 Argon [@google2026gemini4argon], Gemini 4 Carbon
 [@google2026gemini4carbon], MiMo V2.6 Pro [@xiaomi2026mimo], Muse Spark Open
 [@meta2026musesparkopen], and Inkling [@thinkingmachines2026inkling]. Models
@@ -211,9 +212,9 @@ model_info |>
 ```
 
 We chose the models on November 24, 2026. From the models that OpenRouter
-listed, we kept those that accept audio and image input and that can be called
-through hosts that do not store prompts. We then selected models from four
-providers at a range of prices. Model choice and exclusions are explained in
+listed, we kept those that accept audio and image input and offer endpoints
+that support zero data retention. We then selected models from four
+developers at a range of prices. Model choice and exclusions are explained in
 [`harness/MODELS.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/MODELS.md).
 
 ## Evaluation metrics {#grading}
@@ -247,16 +248,16 @@ tibble::tribble(
 ```
 
 A self-test checks that every answer key grades as correct against itself and
-that changing any single field makes it wrong. The full rules are in
+that an intentionally incorrect value in any required field makes the case fail. The full rules are in
 [`harness/GRADING.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/GRADING.md).
 
 Our primary metric is pass@1: the share of a model's five runs that were fully
 correct, averaged over cases [@chen2021codex]. We report 95 percent
 cluster-bootstrap intervals in which cases are resampled by family (10,000
 resamples), so that cases built from the same scenario are not treated as
-independent [@efron1979bootstrap; @miller2024errorbars]. When a model solved
-every case in every run, the bootstrap interval collapses to a single point.
-Therefore, we report the Wilson interval on the number of cases instead
+independent [@efron1979bootstrap; @miller2024errorbars]. When the bootstrap
+interval collapses at 0 or 100 percent, we report a Wilson interval based on
+the number of cases instead
 [@wilson1927].
 
 In addition, we measure run-to-run reliability with pass^5, the share of cases
@@ -273,10 +274,11 @@ We tagged the benchmark in Git before each run. The v1.0 test split was run on
 November 25, 2026 (`r fmt_int(n_calls[["test"]])` calls), and the v1.1 hard split was run
 on November 26, 2026 (`r fmt_int(n_calls[["hard"]])` calls). Each case was run five times
 per model. Calls used no tools and no web search, the default temperature of
-each provider, and a limit of 4,000 output tokens. Requests were limited to
-hosts that do not store prompts.
+each provider, and a limit of 4,000 output tokens. We set OpenRouter’s
+`provider.data_collection` option to `deny`.
 
-Responses that hit the token limit came back empty and were scored as wrong.
+Most responses that hit the token limit were empty. Empty responses were
+scored as incorrect.
 How often this happened is part of the [Results](results.qmd#secondary-metrics).
 Network and server errors were retried and never scored. We did not change the
 cases, the prompts, or the grader after seeing results. A later fix would be

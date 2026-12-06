@@ -214,7 +214,7 @@ We chose the models on November 24, 2026. From the models that OpenRouter
 listed, we kept those that accept audio and image input and that can be called
 through hosts that do not store prompts. We then selected models from four
 providers at a range of prices. Model choice and exclusions are explained in
-[`harness/MODELS.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/MODELS.md).
+[`harness/MODELS.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/MODELS.md).
 
 ## Evaluation metrics {#grading}
 
@@ -248,7 +248,7 @@ tibble::tribble(
 
 A self-test checks that every answer key grades as correct against itself and
 that changing any single field makes it wrong. The full rules are in
-[`harness/GRADING.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/GRADING.md).
+[`harness/GRADING.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/GRADING.md).
 
 Our primary metric is pass@1: the share of a model's five runs that were fully
 correct, averaged over cases [@chen2021codex]. We report 95 percent
@@ -286,5 +286,5 @@ Three analyses were added after the model results: simple baselines and a
 dose-insensitive rescoring of medication answers (both specified on November
 27, 2026), and a human baseline (specified on December 2, 2026). We wrote down
 the rules of each analysis in
-[`harness/POSTHOC.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/POSTHOC.md)
+[`harness/POSTHOC.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/POSTHOC.md)
 before running it, and we label each one in the Results.

@@ -166,7 +166,7 @@ To locate the floor of each suite, we scored answers that need no understanding
 of the case: the most common answer in each suite and, for two suites, a simple
 rule. We added these baselines after the model results. However, we wrote down
 their rules in
-[`harness/POSTHOC.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/POSTHOC.md)
+[`harness/POSTHOC.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/POSTHOC.md)
 before running them.
 
 ```{r}
@@ -236,7 +236,7 @@ received the same prompt, word for word, and the same input files as the
 models. They used no AI tools and no web search, and they had no time limit. We
 collected this baseline after the model results, and we wrote down its rules
 beforehand in
-[`harness/POSTHOC.md`](https://github.com/mh2244/OFMATBench/blob/main/harness/POSTHOC.md).
+[`harness/POSTHOC.md`](https://github.com/mh2244/ONMedBench/blob/main/harness/POSTHOC.md).
 
 ```{r}
 #| label: fig-human

@@ -23,7 +23,7 @@ Much of this work does not need a doctor, which makes it a natural candidate
 for automation. AI tools are already entering Ontario clinics. For example, a
 province-funded evaluation of AI scribes and automation bots in Ontario primary
 care found that family doctors reported less time on paperwork
-[@ontariomd2024aiscribe]. However, a scribe documents the visit itself.
+[@ontariomd2024aiscribe]. However, a medical scribe documents the visit itself.
 ONMedBench asks the next question: whether models can handle the front-desk
 tasks around the visit, such as forms, records requests, and messages, and how
 often they get them wrong.
@@ -88,9 +88,8 @@ phone-line audio, and background noise at set levels. However, they use a
 clinic task and a fixed answer key. In addition, @koenecke2020racial found
 that commercial speech recognition made many more errors for some groups of
 speakers than for others. This is one reason to include accented speakers in a
-clinic benchmark, since patients do not all sound alike. Our hard-split results
-suggest that, for the models we evaluated, background noise and cut-off numbers
-cause more errors than accent.
+clinic benchmark, since patients do not all sound alike. In our hard split, noisy voicemails and the voicemail with a cut-off number
+generally scored lower than accented recordings in quieter conditions.
 
 ## Reliability and measurement
 

@@ -353,36 +353,36 @@ form_seconds <- human_cases |>
 ```
 
 The scores of the volunteers and the models on the same cases are presented in
-@fig-human and @tbl-human. On documents and scheduling, the volunteer performed
-at the level of the models, with `r count_cases(h_doc)` documents cases and
-`r count_cases(h_sch)` scheduling cases correct. Every miss was on the hard
-split. The volunteer scored lower on records release
-(`r count_cases(h_auth)`). The volunteer for voicemail, documents, and
-scheduling spent a median of `r round(min(form_seconds$median))` to
-`r round(max(form_seconds$median))` seconds on a task.
+@fig-human and @tbl-human. The volunteer matched the top model scores on the v1.0 documents and
+scheduling cases. Across both splits, the volunteer answered
+`r count_cases(h_doc)` document cases and `r count_cases(h_sch)` scheduling
+cases correctly. All errors on those two suites were on the hard split. The volunteer scored lower on records release
+(`r count_cases(h_auth)`). For voicemail, documents, and scheduling, median completion times ranged
+from `r round(min(form_seconds$median))` to
+`r round(max(form_seconds$median))` seconds across the three suites.
 
-The two lowest scores resulted mainly from conventions that our prompts do not
-state. First, on voicemail (`r count_cases(h_vm)`), the patient's name was
-wrong in `r vm_name_wrong` of the `r nrow(h_vm)` voicemails, and the volunteer
-left it blank in `r vm_name_blank` of them. When callers phone about
-themselves, the answer key repeats the caller's name as the patient's name.
-However, the volunteer read the name as not stated, which the prompt says to
-leave empty. Most of the remaining errors were names spelled differently from
-the key, which a listener cannot know from the recording alone.
+The two lowest scores highlight conventions in the answer keys that the
+prompts do not state. In the voicemail suite, the volunteer gave fully
+correct answers on `r count_cases(h_vm)` cases. The patient
+name was marked incorrect in `r vm_name_wrong` cases, and the volunteer left
+it blank in `r vm_name_blank`. When callers leave messages on their own behalf,
+the answer key records the caller's name as the patient's name. Leaving the field blank is consistent with reading the patient's name as
+unstated when the caller does not give it separately. Other errors included
+name spellings that differed from the key.
 
-Second, on lab requisition (`r count_cases(h_lab)`), the payer was the only
-wrong field in `r lab_only_payer` of the `r nrow(h_lab)` cases. The chart
-extracts do not name a payer, and the prompt gives no default. The volunteer
-answered that the payer was missing or left it blank, whereas the key expects
-OHIP-insured. When the payer is left out of the comparison,
+In the lab requisition suite, the volunteer answered `r count_cases(h_lab)`
+cases correctly. The payer was the only incorrect field in
+`r lab_only_payer` of the `r nrow(h_lab)` cases. In the cases with a payer
+mismatch, the materials did not identify a payer, and the prompt did not
+specify a default. The volunteer entered `MISSING` or left the field blank
+where the key expected `OHIP_INSURED`. When the payer is left out of the comparison,
 `r sum(h_lab$correct_without_payer)` of the `r nrow(h_lab)` cases are correct.
 We added this check after seeing the answers, and the key and the grading are
 unchanged.
 
-By contrast, the models followed both conventions without being told. We
-report the scores as graded. However, we interpret these two differences as
-weaknesses in our prompts rather than as a measure of how well people listen or
-fill in forms. Therefore, a future version should state both conventions in the
+The models matched the keyed values more often. We report the scores as
+graded, and the unstated conventions limit what the differences tell us
+about how well people listen or fill in forms. Therefore, a future version should state both conventions in the
 prompts.
 
 ::: {.caveat}
